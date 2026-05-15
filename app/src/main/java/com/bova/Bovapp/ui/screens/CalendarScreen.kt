@@ -125,7 +125,7 @@ fun CalendarScreen(
                                 fontFamily = FontFamily.Monospace,
                                 fontWeight = FontWeight.SemiBold,
                                 fontSize = 14.sp,
-                                color = bovInk,
+                                color = bovFg2,
                             )
                         }
                     }

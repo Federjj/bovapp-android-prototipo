@@ -139,7 +139,7 @@ fun BusChip(
                 fontFamily = FontFamily.Monospace,
                 fontWeight = FontWeight.SemiBold,
                 fontSize = 14.sp,
-                color = if (active) Color.White else MaterialTheme.colorScheme.onSurface,
+                color = if (active) MaterialTheme.colorScheme.onSecondary else MaterialTheme.colorScheme.onSurface,
             )
         }
     }
@@ -457,6 +457,9 @@ fun BovAmount(
         else -> value.toString()
     }
 
+    // Adjust font size for large numbers in MD size to prevent clipping
+    val finalFontSize = if (size == AmountSize.MD && formatted.length > 5) 14.sp else fontSize
+
     Row(
         verticalAlignment = Alignment.Bottom,
         modifier = modifier,
@@ -466,7 +469,7 @@ fun BovAmount(
                 text = "$prefix ",
                 fontFamily = FontFamily.Monospace,
                 fontWeight = FontWeight.Medium,
-                fontSize = fontSize * 0.75f,
+                fontSize = finalFontSize * 0.75f,
                 color = bovFg3,
             )
         }
@@ -474,10 +477,11 @@ fun BovAmount(
             text = formatted,
             fontFamily = FontFamily.Monospace,
             fontWeight = FontWeight.SemiBold,
-            fontSize = fontSize,
-            lineHeight = fontSize * lineHeight,
+            fontSize = finalFontSize,
+            lineHeight = finalFontSize * lineHeight,
             letterSpacing = (-0.02).sp,
             color = color,
+            softWrap = false,
         )
     }
 }
