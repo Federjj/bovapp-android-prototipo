@@ -16,6 +16,7 @@ import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -46,6 +47,7 @@ private data class BusFullData(
 }
 
 private data class ActivityData(val alias: String, val daysWorked: Int, val profitPerDay: Int)
+private data class MonthlyRecord(val month: String, val profit: Int)
 
 // Monthly data
 private val allBusDataMonthly = listOf(
@@ -59,9 +61,18 @@ private val allBusDataYearly = allBusDataMonthly.map { bus ->
     bus.copy(
         income = bus.income * 12,
         expenses = bus.expenses.mapValues { it.value * 12 },
-        days = (bus.days * 12.5).toInt() // A bit of variation
+        days = (bus.days * 12.5).toInt()
     )
 }
+
+// Simulated monthly breakdown for the year
+private val yearlyBreakdownData = listOf(
+    MonthlyRecord("Ene", 9375), MonthlyRecord("Feb", 8325), MonthlyRecord("Mar", 9900),
+    MonthlyRecord("Abr", 10125), MonthlyRecord("May", 11400), MonthlyRecord("Jun", 11100),
+    MonthlyRecord("Jul", 11025), MonthlyRecord("Ago", 11175), MonthlyRecord("Sep", 11325),
+    MonthlyRecord("Oct", 10290), MonthlyRecord("Nov", 10950), MonthlyRecord("Dic", 11250)
+)
+
 
 // ─── DashboardScreen ─────────────────────────────────────────────────
 
@@ -96,6 +107,8 @@ fun DashboardScreen(
     // Find best and worst performers
     val bestPerformer = if (activityData.isNotEmpty()) activityData.maxByOrNull { it.daysWorked }?.alias else null
     val worstPerformer = if (activityData.isNotEmpty()) activityData.minByOrNull { it.daysWorked }?.alias else null
+    val bestMonth = if (selectedPeriod == "Este Año") yearlyBreakdownData.maxByOrNull { it.profit } else null
+    val worstMonth = if (selectedPeriod == "Este Año") yearlyBreakdownData.minByOrNull { it.profit } else null
 
 
     Column(
@@ -140,7 +153,7 @@ fun DashboardScreen(
                     Box(
                         modifier = Modifier
                             .clip(RoundedCornerShape(999.dp))
-                            .background(if (isSelected) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surface)
+                            .background(if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surface)
                             .clickable {
                                 if (isSelected) selectedBuses.remove(busAlias) else selectedBuses.add(busAlias)
                             }
@@ -151,34 +164,79 @@ fun DashboardScreen(
                             fontFamily = FontFamily.Monospace,
                             fontWeight = FontWeight.SemiBold,
                             fontSize = 13.sp,
-                            color = if (isSelected) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurface,
+                            color = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
                         )
                     }
                 }
             }
 
             // 2. KPIs
-            Row(modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                KpiCard("Ganancia Neta", netProfit, Modifier.weight(1f))
-                KpiCard("Ingresos", totalIncome, Modifier.weight(1f))
-                KpiCard("Gastos", totalExpenses, Modifier.weight(1f), isExpense = true)
+            Row(
+                modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min).padding(bottom = 16.dp),
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                KpiCard("Ganancia Neta", netProfit, Modifier.weight(1f).fillMaxHeight())
+                KpiCard("Ingresos", totalIncome, Modifier.weight(1f).fillMaxHeight())
+                KpiCard("Gastos", totalExpenses, Modifier.weight(1f).fillMaxHeight(), isExpense = true)
+            }
+
+            // NEW: Historical Analysis
+            if (selectedPeriod == "Este Año") {
+                DashboardSection(title = "Análisis Histórico (Anual)") {
+                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            BovIcon(name = "trending-up", size = 20.dp, tint = bovWorkedStrong)
+                            Spacer(Modifier.width(8.dp))
+                            Text(
+                                buildAnnotatedString {
+                                    append("Mejor Mes: ")
+                                    withStyle(SpanStyle(fontWeight = FontWeight.Bold)) {
+                                        append("${bestMonth?.month} (${formatCurrency(bestMonth?.profit ?: 0)})")
+                                    }
+                                },
+                                style = MaterialTheme.typography.bodyMedium
+                            )
+                        }
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            BovIcon(name = "trending-down", size = 20.dp, tint = bovNotWorkedStrong)
+                            Spacer(Modifier.width(8.dp))
+                            Text(
+                                buildAnnotatedString {
+                                    append("Peor Mes: ")
+                                    withStyle(SpanStyle(fontWeight = FontWeight.Bold)) {
+                                        append("${worstMonth?.month} (${formatCurrency(worstMonth?.profit ?: 0)})")
+                                    }
+                                },
+                                style = MaterialTheme.typography.bodyMedium
+                            )
+                        }
+                    }
+                }
             }
 
             // 3. Bus Performance Breakdown
             DashboardSection(title = "Rendimiento por Bus") {
                 Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                    filteredBusData.sortedByDescending { it.profit }.forEach { bus ->
-                        BusPerformanceRow(bus = bus, maxProfit = maxProfit)
+                    if (filteredBusData.isEmpty()) {
+                        Text("Selecciona un bus para ver su rendimiento.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    } else {
+                        filteredBusData.sortedByDescending { it.profit }.forEach { bus ->
+                            BusPerformanceRow(bus = bus, maxProfit = maxProfit)
+                        }
                     }
                 }
             }
 
             // 4. Expense Breakdown
             DashboardSection(title = "Resumen de Gastos") {
-                expenseBreakdown.entries.sortedByDescending { it.value }.forEach { (category, amount) ->
-                    Row(modifier = Modifier.padding(bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Text(text = category, modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
-                        BovAmount(value = amount, size = AmountSize.SM)
+                if (expenseBreakdown.isEmpty()) {
+                    Text("Selecciona un bus para ver el resumen.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                } else {
+                    expenseBreakdown.entries.sortedByDescending { it.value }.forEach { (category, amount) ->
+                        Row(modifier = Modifier.padding(bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Text(text = category, modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
+                            BovAmount(value = amount, size = AmountSize.SM)
+                        }
                     }
                 }
             }
@@ -191,20 +249,24 @@ fun DashboardScreen(
 
             // 6. Activity Table
             DashboardSection(title = "Actividad de la Flota") {
-                Row(modifier = Modifier.padding(bottom = 4.dp)) {
-                    Text("Bus", modifier = Modifier.weight(1f), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Text("Días Trab.", modifier = Modifier.width(80.dp), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Text("Ganancia/Día", modifier = Modifier.width(100.dp), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-                activityData.sortedByDescending { it.profitPerDay }.forEach { data ->
-                    Row(modifier = Modifier.padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Row(modifier = Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                            Text(data.alias, fontWeight = FontWeight.SemiBold, fontFamily = FontFamily.Monospace)
-                            if (data.alias == bestPerformer) BovIcon(name = "crown", size = 16.dp, tint = bovAmber500)
-                            if (data.alias == worstPerformer && selectedBuses.size > 1) BovIcon(name = "alert-triangle", size = 14.dp, tint = bovNotWorked)
+                if (activityData.isEmpty()){
+                    Text("Selecciona un bus para ver su actividad.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                } else {
+                    Row(modifier = Modifier.padding(bottom = 4.dp)) {
+                        Text("Bus", modifier = Modifier.weight(1f), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text("Días Trab.", modifier = Modifier.width(80.dp), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text("Ganancia/Día", modifier = Modifier.width(100.dp), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                    activityData.sortedByDescending { it.profitPerDay }.forEach { data ->
+                        Row(modifier = Modifier.padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Row(modifier = Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                                Text(data.alias, fontWeight = FontWeight.SemiBold, fontFamily = FontFamily.Monospace)
+                                if (data.alias == bestPerformer) BovIcon(name = "crown", size = 16.dp, tint = bovAmber500)
+                                if (data.alias == worstPerformer && selectedBuses.size > 1) BovIcon(name = "alert-triangle", size = 14.dp, tint = bovNotWorked)
+                            }
+                            Text(data.daysWorked.toString(), modifier = Modifier.width(80.dp), fontFamily = FontFamily.Monospace)
+                            BovAmount(value = data.profitPerDay, size = AmountSize.SM, modifier = Modifier.width(100.dp))
                         }
-                        Text(data.daysWorked.toString(), modifier = Modifier.width(80.dp), fontFamily = FontFamily.Monospace)
-                        BovAmount(value = data.profitPerDay, size = AmountSize.SM, modifier = Modifier.width(100.dp))
                     }
                 }
             }
@@ -284,16 +346,16 @@ private fun FinancialAiInsight(
     }
 
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            BovIcon(name = "sparkles", size = 18.dp, tint = bovAmber500)
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Top) {
+            BovIcon(name = "sparkles", size = 18.dp, tint = bovAmber500, modifier = Modifier.padding(top=2.dp))
             Text(explanationText, style = MaterialTheme.typography.bodyMedium, lineHeight = 22.sp)
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            BovIcon(name = "trending-up", size = 18.dp, tint = bovTeal400)
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Top) {
+            BovIcon(name = "trending-up", size = 18.dp, tint = bovTeal400, modifier = Modifier.padding(top=2.dp))
             Text(budgetText, style = MaterialTheme.typography.bodyMedium, lineHeight = 22.sp)
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            BovIcon(name = "wallet", size = 18.dp, tint = bovGreen400)
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Top) {
+            BovIcon(name = "wallet", size = 18.dp, tint = bovGreen400, modifier = Modifier.padding(top=2.dp))
             Text(reserveText, style = MaterialTheme.typography.bodyMedium, lineHeight = 22.sp)
         }
     }
@@ -315,12 +377,23 @@ private fun DashboardSection(title: String, content: @Composable ColumnScope.() 
 @Composable
 private fun KpiCard(title: String, value: Int, modifier: Modifier = Modifier, isExpense: Boolean = false) {
     BovCard(modifier = modifier) {
-        Column {
-            Text(text = title, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Column(
+            modifier = Modifier.fillMaxSize(),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center
+        ) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+                minLines = 2
+            )
             Spacer(Modifier.height(4.dp))
+            val amountSize = if (formatCurrency(value).length > 8) AmountSize.MD else AmountSize.LG
             BovAmount(
                 value = value,
-                size = AmountSize.LG,
+                size = amountSize,
                 color = if (isExpense) bovNotWorkedStrong else MaterialTheme.colorScheme.onSurface
             )
         }
