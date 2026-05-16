@@ -16,6 +16,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.bova.Bovapp.ui.components.*
 import com.bova.Bovapp.ui.screens.*
+import com.bova.Bovapp.ui.screens.SummaryScreen
 import com.bova.Bovapp.ui.theme.BovAppTheme
 
 class MainActivity : ComponentActivity() {
@@ -117,13 +118,11 @@ fun BovAppNavigation() {
                 )
             }
             composable("summary") {
-                DashboardScreen(
-                    onMic = { navController.navigate("voice") },
-                    onTab = { route -> navController.navigate(route) },
-                    activeTab = "summary",
+                SummaryScreen(
                     paddingValues = innerPadding
                 )
             }
+
             composable("advancedchat") {
                 AdvancedChatScreen(
                     onClose = { navController.popBackStack() },

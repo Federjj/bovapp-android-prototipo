@@ -98,6 +98,8 @@ val bovInfoBg = bovTeal50
 val bovWarn = Color(0xFFCC8A1F)
 val bovWarnBg = Color(0xFFF6ECD4)
 
+val bovGreen400 = Color(0xFF2F8F66)
+
 // ═══════════════════════════════════════════════════════════════
 // Brand: Amber/Orange (aliased → teal)
 // ═══════════════════════════════════════════════════════════════
