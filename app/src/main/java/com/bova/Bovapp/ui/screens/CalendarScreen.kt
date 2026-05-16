@@ -10,6 +10,9 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.IconButton
@@ -26,6 +29,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -33,6 +37,7 @@ import com.bova.Bovapp.ui.components.*
 import com.bova.Bovapp.ui.theme.*
 import java.time.YearMonth
 import java.time.format.TextStyle
+import java.util.Calendar
 import java.util.Locale
 
 private const val TARIFA_DEFAULT = 210
@@ -83,10 +88,11 @@ fun CalendarScreen(
     initialBus: String = "a1b",
     paddingValues: PaddingValues = PaddingValues(0.dp),
 ) {
-    var currentMonth by remember { mutableStateOf(YearMonth.of(2025, 10)) }
+    var currentMonth by remember { mutableStateOf(Calendar.getInstance()) }
     var selectedBus by remember { mutableStateOf(initialBus) }
     var selectedDay by remember { mutableStateOf<Int?>(null) }
     var showTarifaModal by remember { mutableStateOf(false) }
+    var showYearPicker by remember { mutableStateOf(false) }
 
     val allData = remember { mutableStateOf(makeDayData()) }
     val data = allData.value[selectedBus] ?: BusCalendarData(emptyList(), emptyMap())
@@ -117,6 +123,7 @@ fun CalendarScreen(
             .padding(paddingValues),
     ) {
         Column(modifier = Modifier.fillMaxSize()) {
+            Spacer(Modifier.height(16.dp))
             // Custom header with month navigation
             Row(
                 modifier = Modifier
@@ -126,25 +133,28 @@ fun CalendarScreen(
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    IconButton(onClick = { currentMonth = currentMonth.minusMonths(1) }) {
+                    IconButton(onClick = { currentMonth = (currentMonth.clone() as Calendar).apply { add(Calendar.MONTH, -1) } }) {
                         BovIcon(name = "chevron-left", size = 24.dp, tint = MaterialTheme.colorScheme.onSurface)
                     }
-                    Column {
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        modifier = Modifier.clickable { showYearPicker = true }
+                    ) {
                         Text(
-                            text = currentMonth.month.getDisplayName(TextStyle.FULL, Locale("es", "ES")).uppercase(),
+                            text = currentMonth.getDisplayName(Calendar.MONTH, Calendar.LONG, Locale("es", "ES"))?.uppercase() ?: "",
                             style = MaterialTheme.typography.labelMedium,
                             fontWeight = FontWeight.Medium,
                             color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.6f),
                             letterSpacing = 0.06.sp,
                         )
                         Text(
-                            text = currentMonth.year.toString(),
+                            text = currentMonth.get(Calendar.YEAR).toString(),
                             style = MaterialTheme.typography.headlineSmall,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.onBackground,
                         )
                     }
-                    IconButton(onClick = { currentMonth = currentMonth.plusMonths(1) }) {
+                    IconButton(onClick = { currentMonth = (currentMonth.clone() as Calendar).apply { add(Calendar.MONTH, 1) } }) {
                         BovIcon(name = "chevron-right", size = 24.dp, tint = MaterialTheme.colorScheme.onSurface)
                     }
                 }
@@ -230,10 +240,18 @@ fun CalendarScreen(
                         }
 
                         // Day cells
-                        val dayGrid = remember(days) {
+                        val dayGrid = remember(currentMonth) {
+                            val cal = currentMonth.clone() as Calendar
+                            cal.set(Calendar.DAY_OF_MONTH, 1)
+                            val firstDayOfWeek = cal.get(Calendar.DAY_OF_WEEK) // SUNDAY=1, SATURDAY=7
+                            val daysInMonth = cal.getActualMaximum(Calendar.DAY_OF_MONTH)
+
+                            // Adjust for week starting on Monday
+                            val padding = (firstDayOfWeek - Calendar.MONDAY + 7) % 7
+
                             val list = mutableListOf<Int?>()
-                            repeat(2) { list.add(null) }
-                            for (i in 1..days.size) list.add(i)
+                            repeat(padding) { list.add(null) }
+                            for (i in 1..daysInMonth) list.add(i)
                             list.chunked(7)
                         }
 
@@ -246,7 +264,7 @@ fun CalendarScreen(
                                     if (dayNum == null) {
                                         Box(modifier = Modifier.weight(1f).aspectRatio(1f))
                                     } else {
-                                        val st = days[dayNum - 1]
+                                        val st = if (dayNum > days.size) 2 else days[dayNum - 1]
                                         val isToday = dayNum == 9
                                         val isSel = selectedDay == dayNum
                                         val hasNotes = (busNotes[dayNum]?.size ?: 0) > 0
@@ -357,6 +375,18 @@ fun CalendarScreen(
             }
         }
 
+        // Year Picker Dialog
+        if (showYearPicker) {
+            YearPickerDialog(
+                currentYear = currentMonth.get(Calendar.YEAR),
+                onYearSelected = { year ->
+                    currentMonth = (currentMonth.clone() as Calendar).apply { set(Calendar.YEAR, year) }
+                    showYearPicker = false
+                },
+                onDismiss = { showYearPicker = false }
+            )
+        }
+
         // Day detail (if a day is selected)
         if (selectedDay != null) {
             DayDetailSheet(
@@ -397,6 +427,44 @@ fun CalendarScreen(
             )
         }
     }
+}
+
+// ─── Year Picker Dialog ──────────────────────────────────────────────
+
+@Composable
+private fun YearPickerDialog(
+    currentYear: Int,
+    onYearSelected: (Int) -> Unit,
+    onDismiss: () -> Unit
+) {
+    val years = (currentYear - 10..currentYear + 10).toList()
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Seleccionar año") },
+        text = {
+            LazyColumn {
+                items(years) { year ->
+                    Text(
+                        text = year.toString(),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable { onYearSelected(year) }
+                            .padding(vertical = 12.dp),
+                        textAlign = TextAlign.Center,
+                        style = MaterialTheme.typography.bodyLarge.copy(
+                            fontWeight = if (year == currentYear) FontWeight.Bold else FontWeight.Normal
+                        )
+                    )
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onDismiss) {
+                Text("Cerrar")
+            }
+        }
+    )
 }
 
 // ─── Summary Card ──────────────────────────────────────────────────
