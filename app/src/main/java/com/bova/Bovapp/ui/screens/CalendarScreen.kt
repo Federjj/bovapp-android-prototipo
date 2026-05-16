@@ -31,6 +31,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.bova.Bovapp.ui.components.*
 import com.bova.Bovapp.ui.theme.*
+import java.time.YearMonth
+import java.time.format.TextStyle
+import java.util.Locale
 
 private const val TARIFA_DEFAULT = 210
 private val DAY_LABELS = listOf("L", "M", "M", "J", "V", "S", "D")
@@ -45,7 +48,7 @@ private data class NoteEntry(val desc: String, val monto: Int)
 private fun makeDayData(): Map<String, BusCalendarData> {
     return mapOf(
         "a1b" to BusCalendarData(
-            statuses = listOf(0,1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,0,1,0,0,0,0,0,1,0,0,0,3,3,3,3),
+            statuses = listOf(0,1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,0,1,0,0,0,0,0,1,0,0,0,2,2,2,2),
             notes = mapOf(
                 2 to listOf(NoteEntry("Día libre del operador", 0)),
                 5 to listOf(NoteEntry("Combustible", 135)),
@@ -53,14 +56,14 @@ private fun makeDayData(): Map<String, BusCalendarData> {
             ),
         ),
         "c2d" to BusCalendarData(
-            statuses = listOf(0,0,0,0,1,0,0,0,0,0,1,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,3,3,3,3),
+            statuses = listOf(0,0,0,0,1,0,0,0,0,0,1,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,2,2,2,2),
             notes = mapOf(
                 5 to listOf(NoteEntry("Ruta extra a Zona Norte", 90)),
                 8 to listOf(NoteEntry("Pago operador", 900)),
             ),
         ),
         "m3p" to BusCalendarData(
-            statuses = listOf(0,0,1,0,0,0,1,0,0,1,0,0,0,0,1,0,0,0,1,0,1,0,0,0,1,0,0,3,3,3,3),
+            statuses = listOf(0,0,1,0,0,0,1,0,0,1,0,0,0,0,1,0,0,0,1,0,1,0,0,0,1,0,0,2,2,2,2),
             notes = mapOf(
                 3 to listOf(NoteEntry("Falla mecánica", 0)),
                 7 to listOf(NoteEntry("Combustible", 150)),
@@ -80,6 +83,7 @@ fun CalendarScreen(
     initialBus: String = "a1b",
     paddingValues: PaddingValues = PaddingValues(0.dp),
 ) {
+    var currentMonth by remember { mutableStateOf(YearMonth.of(2025, 10)) }
     var selectedBus by remember { mutableStateOf(initialBus) }
     var selectedDay by remember { mutableStateOf<Int?>(null) }
     var showTarifaModal by remember { mutableStateOf(false) }
@@ -113,35 +117,60 @@ fun CalendarScreen(
             .padding(paddingValues),
     ) {
         Column(modifier = Modifier.fillMaxSize()) {
-            BovScreenHeader(
-                eyebrow = "Octubre 2025",
-                title = "Calendario",
-                onBack = onBack,
-                action = {
-                    Box(
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(999.dp))
-                            .border(1.dp, bovLine, RoundedCornerShape(999.dp))
-                            .background(bovSurface)
-                            .clickable { showTarifaModal = true }
-                            .padding(horizontal = 12.dp, vertical = 8.dp),
-                    ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(6.dp),
-                        ) {
-                            BovIcon(name = "receipt", size = 16.dp, tint = bovTeal400)
-                            Text(
-                                text = "S/ $tarifa",
-                                fontFamily = FontFamily.Monospace,
-                                fontWeight = FontWeight.SemiBold,
-                                fontSize = 14.sp,
-                                color = bovFg2,
-                            )
-                        }
+            // Custom header with month navigation
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = 4.dp, end = 20.dp, top = 8.dp, bottom = 16.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    IconButton(onClick = { currentMonth = currentMonth.minusMonths(1) }) {
+                        BovIcon(name = "chevron-left", size = 24.dp, tint = MaterialTheme.colorScheme.onSurface)
                     }
-                },
-            )
+                    Column {
+                        Text(
+                            text = currentMonth.month.getDisplayName(TextStyle.FULL, Locale("es", "ES")).uppercase(),
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.Medium,
+                            color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.6f),
+                            letterSpacing = 0.06.sp,
+                        )
+                        Text(
+                            text = currentMonth.year.toString(),
+                            style = MaterialTheme.typography.headlineSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onBackground,
+                        )
+                    }
+                    IconButton(onClick = { currentMonth = currentMonth.plusMonths(1) }) {
+                        BovIcon(name = "chevron-right", size = 24.dp, tint = MaterialTheme.colorScheme.onSurface)
+                    }
+                }
+                Box(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(999.dp))
+                        .border(1.dp, bovLine, RoundedCornerShape(999.dp))
+                        .background(bovSurface)
+                        .clickable { showTarifaModal = true }
+                        .padding(horizontal = 12.dp, vertical = 8.dp),
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        BovIcon(name = "receipt", size = 16.dp, tint = bovTeal400)
+                        Text(
+                            text = "S/ $tarifa",
+                            fontFamily = FontFamily.Monospace,
+                            fontWeight = FontWeight.SemiBold,
+                            fontSize = 14.sp,
+                            color = bovFg2,
+                        )
+                    }
+                }
+            }
 
             Column(
                 modifier = Modifier
