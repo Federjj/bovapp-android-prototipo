@@ -321,7 +321,7 @@ fun BovTabBar(
                         }
                         Text(
                             text = tab.label,
-                            fontSize = 10.sp,
+                            style = MaterialTheme.typography.labelSmall,
                             fontWeight = if (isActive) FontWeight.Bold else FontWeight.Medium,
                             color = if (tab.isCta) Color.Transparent else if (isActive) bovTeal400 else bovFg3,
                             maxLines = 1,

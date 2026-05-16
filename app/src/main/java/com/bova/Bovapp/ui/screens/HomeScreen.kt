@@ -118,7 +118,7 @@ fun HomeScreen(
                         Text(
                             text = "Di un gasto o pregunta…",
                             modifier = Modifier.weight(1f),
-                            fontSize = 15.sp,
+                            style = MaterialTheme.typography.bodyMedium,
                             color = bovFg2,
                         )
                         Spacer(Modifier.width(8.dp))
@@ -131,7 +131,7 @@ fun HomeScreen(
                 // ─── Today's status ───
                 Text(
                     text = "Hoy",
-                    fontSize = 12.sp,
+                    style = MaterialTheme.typography.labelSmall,
                     fontWeight = FontWeight.Bold,
                     color = bovFg3,
                     letterSpacing = 0.06.sp,
@@ -181,7 +181,7 @@ fun HomeScreen(
                                     }
                                     Text(
                                         text = bus.note,
-                                        fontSize = 13.sp,
+                                        style = MaterialTheme.typography.bodySmall,
                                         color = bovFg3,
                                         maxLines = 1,
                                         overflow = TextOverflow.Ellipsis,
@@ -201,7 +201,7 @@ fun HomeScreen(
                 // ─── Recent activity ───
                 Text(
                     text = "Actividad reciente",
-                    fontSize = 12.sp,
+                    style = MaterialTheme.typography.labelSmall,
                     fontWeight = FontWeight.Bold,
                     color = bovFg3,
                     letterSpacing = 0.06.sp,
@@ -254,7 +254,7 @@ fun HomeScreen(
                                         Text(
                                             text = r.desc,
                                             fontWeight = FontWeight.SemiBold,
-                                            fontSize = 14.sp,
+                                            style = MaterialTheme.typography.bodyMedium,
                                         )
                                         Row {
                                             if (r.bus != null) {
@@ -262,19 +262,19 @@ fun HomeScreen(
                                                     text = r.bus,
                                                     fontFamily = FontFamily.Monospace,
                                                     fontWeight = FontWeight.SemiBold,
-                                                    fontSize = 12.sp,
+                                                    style = MaterialTheme.typography.bodySmall,
                                                     color = bovFg3,
                                                 )
-                                                Text(" · ", fontSize = 12.sp, color = bovFg3)
+                                                Text(" · ", style = MaterialTheme.typography.bodySmall, color = bovFg3)
                                             }
                                             if (r.cat != null) {
                                                 Text(
                                                     text = "${r.cat} · ",
-                                                    fontSize = 12.sp,
+                                                    style = MaterialTheme.typography.bodySmall,
                                                     color = bovFg3,
                                                 )
                                             }
-                                            Text(text = r.time, fontSize = 12.sp, color = bovFg3)
+                                            Text(text = r.time, style = MaterialTheme.typography.bodySmall, color = bovFg3)
                                         }
                                     }
                                 }

@@ -230,7 +230,7 @@ fun CalendarScreen(
                                 Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.Center) {
                                     Text(
                                         text = label,
-                                        fontSize = 11.sp,
+                                        style = MaterialTheme.typography.labelSmall,
                                         fontWeight = FontWeight.Bold,
                                         color = bovFg3,
                                         modifier = Modifier.padding(vertical = 4.dp),
@@ -478,7 +478,7 @@ private fun SummaryCard(label: String, value: Int, color: Color, modifier: Modif
         ) {
             Text(
                 text = label.uppercase(),
-                fontSize = 10.sp,
+                style = MaterialTheme.typography.labelSmall,
                 fontWeight = FontWeight.Bold,
                 color = bovFg3,
                 letterSpacing = 0.04.sp,
@@ -495,7 +495,7 @@ private fun SummaryCard(label: String, value: Int, color: Color, modifier: Modif
 private fun LegendDot(color: Color, label: String) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
         Box(modifier = Modifier.size(8.dp).clip(CircleShape).background(color))
-        Text(text = label, fontSize = 11.sp, color = bovFg3)
+        Text(text = label, style = MaterialTheme.typography.labelSmall, color = bovFg3)
     }
 }
 
@@ -643,7 +643,7 @@ private fun DayDetailSheet(
                 ) {
                     Text(
                         text = "Estado",
-                        fontSize = 11.sp,
+                        style = MaterialTheme.typography.labelSmall,
                         fontWeight = FontWeight.Bold,
                         color = bovFg3,
                         letterSpacing = 0.04.sp,
@@ -672,7 +672,7 @@ private fun DayDetailSheet(
                                     Text(
                                         text = statusLabel,
                                         fontWeight = FontWeight.Bold,
-                                        fontSize = 15.sp,
+                                        style = MaterialTheme.typography.bodyLarge,
                                         color = statusColor,
                                     )
                                 }
@@ -719,7 +719,7 @@ private fun DayDetailSheet(
                                     Text(
                                         text = "Trabajó",
                                         fontWeight = FontWeight.Bold,
-                                        fontSize = 15.sp,
+                                        style = MaterialTheme.typography.bodyLarge,
                                         color = if (status == 0) bovWorkedStrong else bovFg2,
                                     )
                                 }
@@ -750,7 +750,7 @@ private fun DayDetailSheet(
                                     Text(
                                         text = "No trabajó",
                                         fontWeight = FontWeight.Bold,
-                                        fontSize = 15.sp,
+                                        style = MaterialTheme.typography.bodyLarge,
                                         color = if (status == 1) bovNotWorkedStrong else bovFg2,
                                     )
                                 }
@@ -779,7 +779,7 @@ private fun DayDetailSheet(
                     Column {
                         Text(
                             text = "Tarifa del día",
-                            fontSize = 11.sp,
+                            style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.Bold,
                             color = bovFg3,
                             letterSpacing = 0.04.sp,
@@ -789,7 +789,7 @@ private fun DayDetailSheet(
                     if (status == 0) {
                         Text(
                             text = "= S/ $tarifa ingreso",
-                            fontSize = 12.sp,
+                            style = MaterialTheme.typography.bodySmall,
                             fontWeight = FontWeight.SemiBold,
                             color = bovWorkedStrong,
                         )
@@ -845,7 +845,7 @@ private fun DayDetailSheet(
                                         unfocusedTextColor = onSurface,
                                         focusedTextColor = onSurface,
                                     ),
-                                    textStyle = androidx.compose.ui.text.TextStyle(fontSize = 14.sp),
+                                    textStyle = MaterialTheme.typography.bodyMedium,
                                     singleLine = true,
                                 )
                                 Row(

@@ -318,7 +318,7 @@ fun VoiceScreen(
                             Spacer(Modifier.width(10.dp))
                             Text(
                                 text = "Guardado",
-                                fontSize = 18.sp,
+                                style = MaterialTheme.typography.bodyLarge,
                                 fontWeight = FontWeight.SemiBold,
                                 color = bovWorked,
                             )

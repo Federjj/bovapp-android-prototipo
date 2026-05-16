@@ -146,7 +146,7 @@ fun SummaryScreen(
                                     )
                                     Text(
                                         text = "· ${bus.days} días",
-                                        fontSize = 12.sp,
+                                        style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     )
                                 }
@@ -224,7 +224,7 @@ fun SummaryScreen(
                             ) {
                                 Text(
                                     text = label,
-                                    fontSize = 13.sp,
+                                    style = MaterialTheme.typography.labelLarge,
                                     fontWeight = FontWeight.SemiBold,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
