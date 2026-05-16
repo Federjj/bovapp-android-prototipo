@@ -7,6 +7,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
@@ -14,6 +15,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -30,7 +32,6 @@ fun VoiceScreen(
     var phase by remember { mutableStateOf(VoicePhase.LISTENING) }
     val scope = rememberCoroutineScope()
 
-    // Auto-advance after 2.4s
     LaunchedEffect(phase) {
         if (phase == VoicePhase.LISTENING) {
             kotlinx.coroutines.delay(2400)
@@ -41,11 +42,11 @@ fun VoiceScreen(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(bovTeal700) // always-dark background for voice screen
+            .background(MaterialTheme.colorScheme.surface)
             .systemBarsPadding(),
     ) {
         Column(modifier = Modifier.fillMaxSize()) {
-            // ─── Top bar ───
+            // Top bar
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -53,23 +54,21 @@ fun VoiceScreen(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                // Close button
                 Box(
                     modifier = Modifier
                         .size(40.dp)
                         .clip(CircleShape)
-                        .background(Color.White.copy(alpha = 0.08f))
+                        .background(MaterialTheme.colorScheme.surfaceVariant)
                         .clickable { onClose() },
                     contentAlignment = Alignment.Center,
                 ) {
-                    BovIcon(name = "x", size = 22.dp, tint = Color.White)
+                    BovIcon(name = "x", size = 22.dp, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
 
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    // Status badge
                     Surface(
                         shape = RoundedCornerShape(999.dp),
-                        color = Color.White.copy(alpha = 0.08f),
+                        color = MaterialTheme.colorScheme.surfaceVariant,
                     ) {
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
@@ -79,46 +78,39 @@ fun VoiceScreen(
                                 modifier = Modifier
                                     .size(6.dp)
                                     .clip(CircleShape)
-                                    .background(
-                                        if (phase == VoicePhase.LISTENING) bovNotWorked
-                                        else bovWorked
-                                    )
+                                    .background(if (phase == VoicePhase.LISTENING) bovNotWorked else bovWorked)
                             )
                             Spacer(Modifier.width(6.dp))
                             Text(
                                 text = if (phase == VoicePhase.LISTENING) "ESCUCHANDO" else "LISTO",
-                                fontSize = 12.sp,
-                                fontWeight = FontWeight.SemiBold,
-                                color = Color.White.copy(alpha = 0.8f),
-                                letterSpacing = 0.04.sp,
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
                     }
                     Spacer(Modifier.width(8.dp))
-                    // Chat button
                     Surface(
                         onClick = onAdvancedChat,
                         shape = RoundedCornerShape(999.dp),
-                        color = bovTeal400,
+                        color = MaterialTheme.colorScheme.primary,
                     ) {
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
                             modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
                         ) {
-                            BovIcon(name = "message-circle", size = 14.dp, tint = Color.White)
+                            BovIcon(name = "message-circle", size = 14.dp, tint = MaterialTheme.colorScheme.onPrimary)
                             Spacer(Modifier.width(6.dp))
                             Text(
                                 text = "Chat",
-                                fontSize = 12.sp,
-                                fontWeight = FontWeight.SemiBold,
-                                color = Color.White,
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onPrimary,
                             )
                         }
                     }
                 }
             }
 
-            // ─── Transcript area ───
+            // Transcript area
             Box(
                 modifier = Modifier
                     .weight(1f)
@@ -131,86 +123,50 @@ fun VoiceScreen(
                         Column {
                             Text(
                                 text = "TE ENTENDÍ",
-                                fontSize = 13.sp,
-                                fontWeight = FontWeight.SemiBold,
-                                color = bovTeal200,
-                                letterSpacing = 0.06.sp,
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.primary,
                             )
                             Spacer(Modifier.height(12.dp))
                             Text(
                                 text = "“trescientos soles llantas para el a1b”",
-                                fontSize = 24.sp,
-                                fontWeight = FontWeight.Medium,
-                                color = Color.White.copy(alpha = 0.5f),
-                                lineHeight = 31.sp,
+                                style = MaterialTheme.typography.headlineSmall,
+                                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
                             )
                             Spacer(Modifier.height(28.dp))
 
                             // Parsed card
-                            Surface(
-                                shape = RoundedCornerShape(20.dp),
-                                color = Color.White.copy(alpha = 0.06f),
-                                border = androidx.compose.foundation.BorderStroke(
-                                    1.dp, Color.White.copy(alpha = 0.10f)
-                                ),
-                            ) {
-                                Column(modifier = Modifier.padding(20.dp)) {
+                            BovCard {
+                                Column(modifier = Modifier.padding(4.dp)) {
                                     Text(
                                         text = "GASTO NUEVO",
-                                        fontSize = 11.sp,
-                                        fontWeight = FontWeight.Bold,
-                                        color = Color.White.copy(alpha = 0.5f),
-                                        letterSpacing = 0.08.sp,
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
                                     Spacer(Modifier.height(12.dp))
-                                    // Amount
-                                    Row(verticalAlignment = Alignment.Bottom) {
-                                        Text(
-                                            text = "S/",
-                                            fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace,
-                                            fontWeight = FontWeight.Medium,
-                                            fontSize = 24.sp,
-                                            color = Color.White.copy(alpha = 0.5f),
-                                        )
-                                        Spacer(Modifier.width(4.dp))
-                                        Text(
-                                            text = "300",
-                                            fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace,
-                                            fontWeight = FontWeight.SemiBold,
-                                            fontSize = 48.sp,
-                                            color = Color.White,
-                                            letterSpacing = (-0.03).sp,
-                                        )
-                                    }
+                                    BovAmount(value = 300, size = AmountSize.XL)
                                     Spacer(Modifier.height(16.dp))
                                     Row(modifier = Modifier.fillMaxWidth()) {
                                         Column(modifier = Modifier.weight(1f)) {
                                             Text(
                                                 text = "Categoría",
-                                                fontSize = 11.sp,
-                                                color = Color.White.copy(alpha = 0.5f),
+                                                style = MaterialTheme.typography.labelSmall,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant
                                             )
                                             Spacer(Modifier.height(4.dp))
                                             Surface(
                                                 shape = RoundedCornerShape(999.dp),
-                                                color = bovTeal200,
+                                                color = MaterialTheme.colorScheme.tertiaryContainer,
                                             ) {
                                                 Row(
                                                     verticalAlignment = Alignment.CenterVertically,
-                                                    modifier = Modifier.padding(
-                                                        horizontal = 10.dp, vertical = 4.dp
-                                                    ),
+                                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
                                                 ) {
-                                                    BovIcon(
-                                                        name = "sparkles", size = 12.dp,
-                                                        tint = bovTeal700,
-                                                    )
+                                                    BovIcon(name = "sparkles", size = 12.dp, tint = MaterialTheme.colorScheme.onTertiaryContainer)
                                                     Spacer(Modifier.width(4.dp))
                                                     Text(
                                                         text = "Llantas",
-                                                        fontSize = 13.sp,
-                                                        fontWeight = FontWeight.Bold,
-                                                        color = bovTeal700,
+                                                        style = MaterialTheme.typography.labelMedium,
+                                                        color = MaterialTheme.colorScheme.onTertiaryContainer
                                                     )
                                                 }
                                             }
@@ -218,8 +174,8 @@ fun VoiceScreen(
                                         Column(modifier = Modifier.weight(1f)) {
                                             Text(
                                                 text = "Bus",
-                                                fontSize = 11.sp,
-                                                color = Color.White.copy(alpha = 0.5f),
+                                                style = MaterialTheme.typography.labelSmall,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant
                                             )
                                             Spacer(Modifier.height(4.dp))
                                             Text(
@@ -227,7 +183,7 @@ fun VoiceScreen(
                                                 fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace,
                                                 fontWeight = FontWeight.Bold,
                                                 fontSize = 18.sp,
-                                                color = Color.White,
+                                                color = MaterialTheme.colorScheme.onSurface,
                                             )
                                         }
                                     }
@@ -238,16 +194,14 @@ fun VoiceScreen(
                     VoicePhase.LISTENING -> {
                         Text(
                             text = "trescientos soles…",
-                            fontSize = 26.sp,
-                            fontWeight = FontWeight.Medium,
-                            color = Color.White.copy(alpha = 0.55f),
-                            lineHeight = 33.sp,
+                            style = MaterialTheme.typography.headlineSmall,
+                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
                         )
                     }
                 }
             }
 
-            // ─── Mic / Actions ───
+            // Mic / Actions
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -257,7 +211,6 @@ fun VoiceScreen(
             ) {
                 when (phase) {
                     VoicePhase.LISTENING -> {
-                        // Waveform
                         Row(
                             verticalAlignment = Alignment.Bottom,
                             horizontalArrangement = Arrangement.Center,
@@ -265,7 +218,7 @@ fun VoiceScreen(
                         ) {
                             val heights = listOf(12, 24, 18, 32, 20, 28, 14, 22, 10, 26, 18)
                             heights.forEachIndexed { i, h ->
-                                val infiniteTransition = rememberInfiniteTransition()
+                                val infiniteTransition = rememberInfiniteTransition(label = "wave_parent")
                                 val animHeight by infiniteTransition.animateFloat(
                                     initialValue = h * 0.4f,
                                     targetValue = h.toFloat(),
@@ -280,7 +233,7 @@ fun VoiceScreen(
                                         .width(4.dp)
                                         .height(animHeight.dp)
                                         .clip(RoundedCornerShape(2.dp))
-                                        .background(bovTeal300),
+                                        .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.5f)),
                                 )
                                 Spacer(Modifier.width(4.dp))
                             }
@@ -289,9 +242,8 @@ fun VoiceScreen(
 
                         // Mic button with pulse
                         Box(contentAlignment = Alignment.Center) {
-                            // Pulse rings
+                            val infiniteTransition = rememberInfiniteTransition(label = "pulse_parent")
                             repeat(2) { i ->
-                                val infiniteTransition = rememberInfiniteTransition()
                                 val scale by infiniteTransition.animateFloat(
                                     initialValue = 1f,
                                     targetValue = 1.6f,
@@ -314,26 +266,26 @@ fun VoiceScreen(
                                     modifier = Modifier
                                         .size((96 * scale).dp)
                                         .clip(CircleShape)
-                                        .border(3.dp, bovTeal300.copy(alpha = alpha), CircleShape),
+                                        .border(3.dp, MaterialTheme.colorScheme.primary.copy(alpha = alpha), CircleShape),
                                 )
                             }
 
                             Surface(
                                 shape = CircleShape,
-                                color = bovAmber400,
+                                color = MaterialTheme.colorScheme.primary,
                                 shadowElevation = 12.dp,
                                 modifier = Modifier.size(96.dp),
                             ) {
                                 Box(contentAlignment = Alignment.Center) {
-                                    BovIcon(name = "mic", size = 40.dp, tint = Color.White)
+                                    BovIcon(name = "mic", size = 40.dp, tint = MaterialTheme.colorScheme.onPrimary)
                                 }
                             }
                         }
                         Spacer(Modifier.height(12.dp))
                         Text(
                             text = "Toca para detener",
-                            fontSize = 14.sp,
-                            color = Color.White.copy(alpha = 0.55f),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
 

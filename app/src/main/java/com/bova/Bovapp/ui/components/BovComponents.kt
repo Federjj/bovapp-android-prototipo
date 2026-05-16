@@ -5,6 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -403,6 +404,7 @@ fun BovScreenHeader(
 // Card
 // ═══════════════════════════════════════════════════════════════
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun BovCard(
     modifier: Modifier = Modifier,
@@ -410,6 +412,7 @@ fun BovCard(
     containerColor: Color = MaterialTheme.colorScheme.surface,
     content: @Composable () -> Unit,
 ) {
+    val cardInteractionSource = remember { MutableInteractionSource() }
     Card(
         modifier = modifier,
         shape = RoundedCornerShape(20.dp),
@@ -417,6 +420,7 @@ fun BovCard(
         border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.2f)),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
         onClick = onClick ?: { },
+        interactionSource = cardInteractionSource,
     ) {
         Box(modifier = Modifier.padding(16.dp)) {
             content()

@@ -1,5 +1,6 @@
 package com.bova.Bovapp.ui.screens
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -9,6 +10,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
@@ -18,7 +20,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -72,10 +73,13 @@ fun AdvancedChatScreen(
     val coroutineScope = rememberCoroutineScope()
 
     val scrollState = rememberScrollState()
+    
+    BackHandler(enabled = view == "chat") {
+        view = "list"
+    }
 
     // Auto-scroll when messages change
     LaunchedEffect(messages, aiTyping) {
-        // Scroll to bottom with a small delay
         kotlinx.coroutines.delay(50)
         scrollState.animateScrollTo(scrollState.maxValue)
     }
@@ -108,13 +112,12 @@ fun AdvancedChatScreen(
             }
         }
     }
-
-    // ─── Conversation List ───
+    
     if (view == "list") {
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .background(bovTeal700)
+                .background(MaterialTheme.colorScheme.surface)
                 .systemBarsPadding(),
         ) {
             Column(modifier = Modifier.fillMaxSize()) {
@@ -130,27 +133,26 @@ fun AdvancedChatScreen(
                         modifier = Modifier
                             .size(40.dp)
                             .clip(CircleShape)
-                            .background(Color.White.copy(alpha = 0.08f))
+                            .background(MaterialTheme.colorScheme.surfaceVariant)
                             .clickable { onClose() },
                         contentAlignment = Alignment.Center,
                     ) {
-                        BovIcon(name = "chevron-left", size = 22.dp, tint = Color.White)
+                        BovIcon(name = "chevron-left", size = 22.dp, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     Text(
                         text = "Chat avanzado",
-                        fontSize = 16.sp,
+                        style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
-                        color = Color.White,
                     )
                     Box(
                         modifier = Modifier
                             .size(40.dp)
                             .clip(CircleShape)
-                            .background(bovTeal400)
+                            .background(MaterialTheme.colorScheme.primary)
                             .clickable { newConv() },
                         contentAlignment = Alignment.Center,
                     ) {
-                        BovIcon(name = "plus", size = 22.dp, tint = Color.White)
+                        BovIcon(name = "plus", size = 22.dp, tint = MaterialTheme.colorScheme.onPrimary)
                     }
                 }
 
@@ -163,24 +165,15 @@ fun AdvancedChatScreen(
                 ) {
                     Text(
                         text = "Conversaciones",
-                        fontSize = 11.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = Color.White.copy(alpha = 0.4f),
-                        letterSpacing = 0.06.sp,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Spacer(Modifier.height(12.dp))
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         CONVERSATIONS.forEach { conv ->
-                            Box(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .clip(RoundedCornerShape(16.dp))
-                                    .background(
-                                        if (conv.active) Color.White.copy(alpha = 0.08f)
-                                        else Color.White.copy(alpha = 0.03f)
-                                    )
-                                    .clickable { openConv(conv) }
-                                    .padding(16.dp),
+                            BovCard(
+                                onClick = { openConv(conv) },
+                                modifier = Modifier.fillMaxWidth(),
                             ) {
                                 Row(
                                     verticalAlignment = Alignment.CenterVertically,
@@ -191,23 +184,22 @@ fun AdvancedChatScreen(
                                             .size(44.dp)
                                             .clip(RoundedCornerShape(14.dp))
                                             .background(
-                                                if (conv.active) bovTeal400
-                                                else Color.White.copy(alpha = 0.06f)
+                                                if (conv.active) MaterialTheme.colorScheme.primary
+                                                else MaterialTheme.colorScheme.surfaceVariant
                                             ),
                                         contentAlignment = Alignment.Center,
                                     ) {
                                         BovIcon(
                                             name = "message-circle", size = 20.dp,
-                                            tint = if (conv.active) Color.White
-                                            else Color.White.copy(alpha = 0.4f),
+                                            tint = if (conv.active) MaterialTheme.colorScheme.onPrimary
+                                            else MaterialTheme.colorScheme.onSurfaceVariant,
                                         )
                                     }
                                     Column(modifier = Modifier.weight(1f)) {
                                         Text(
                                             text = conv.title,
                                             fontWeight = FontWeight.SemiBold,
-                                            fontSize = 15.sp,
-                                            color = Color.White,
+                                            style = MaterialTheme.typography.bodyLarge,
                                         )
                                         Spacer(Modifier.height(3.dp))
                                         Row(
@@ -219,20 +211,20 @@ fun AdvancedChatScreen(
                                                     text = "Activa",
                                                     fontWeight = FontWeight.SemiBold,
                                                     fontSize = 12.sp,
-                                                    color = bovTeal200,
+                                                    color = MaterialTheme.colorScheme.primary,
                                                 )
-                                                Text("·", fontSize = 12.sp, color = Color.White.copy(alpha = 0.4f))
+                                                Text("·", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                             }
                                             Text(
                                                 text = conv.date,
-                                                fontSize = 12.sp,
-                                                color = Color.White.copy(alpha = 0.4f),
+                                                style = MaterialTheme.typography.bodySmall,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
                                             )
                                         }
                                     }
                                     BovIcon(
                                         name = "chevron-right", size = 18.dp,
-                                        tint = Color.White.copy(alpha = 0.3f),
+                                        tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
                                     )
                                 }
                             }
@@ -247,21 +239,23 @@ fun AdvancedChatScreen(
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .background(bovTeal700)
+                .background(MaterialTheme.colorScheme.surface)
                 .systemBarsPadding(),
         ) {
             Column(modifier = Modifier.fillMaxSize()) {
                 // ─── Top bar — call style ───
+                val outlineColor = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .background(Color.White.copy(alpha = 0.04f))
+                        .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha=0.3f))
                         .drawBehind {
+                            val strokeWidth = Dp.Hairline.toPx()
                             drawLine(
-                                color = Color.White.copy(alpha = 0.08f),
-                                start = Offset(0f, size.height),
-                                end = Offset(size.width, size.height),
-                                strokeWidth = Dp.Hairline.toPx(),
+                                color = outlineColor,
+                                start = Offset(0f, size.height - strokeWidth/2),
+                                end = Offset(size.width, size.height - strokeWidth/2),
+                                strokeWidth = strokeWidth,
                             )
                         }
                         .padding(horizontal = 16.dp, vertical = 10.dp),
@@ -272,18 +266,17 @@ fun AdvancedChatScreen(
                         modifier = Modifier
                             .size(36.dp)
                             .clip(CircleShape)
-                            .background(Color.White.copy(alpha = 0.08f))
+                            .background(MaterialTheme.colorScheme.surfaceVariant)
                             .clickable { view = "list" },
                         contentAlignment = Alignment.Center,
                     ) {
-                        BovIcon(name = "chevron-left", size = 20.dp, tint = Color.White)
+                        BovIcon(name = "chevron-left", size = 20.dp, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
                             text = activeConv.title,
-                            fontSize = 14.sp,
+                            style = MaterialTheme.typography.bodyLarge,
                             fontWeight = FontWeight.Bold,
-                            color = Color.White,
                         )
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
@@ -293,16 +286,15 @@ fun AdvancedChatScreen(
                                 modifier = Modifier
                                     .size(6.dp)
                                     .clip(CircleShape)
-                                    .background(if (micOn) bovWorked else bovFg3),
+                                    .background(if (micOn) bovWorked else MaterialTheme.colorScheme.onSurfaceVariant),
                             )
                             Text(
                                 text = if (micOn) "Micrófono activo" else "Micrófono silenciado",
-                                fontSize = 11.sp,
-                                color = Color.White.copy(alpha = 0.5f),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
                     }
-                    // Waveform indicator when mic on
                     if (micOn) {
                         Row(
                             verticalAlignment = Alignment.Bottom,
@@ -310,7 +302,7 @@ fun AdvancedChatScreen(
                             modifier = Modifier.height(20.dp),
                         ) {
                             listOf(8, 14, 10, 18, 12, 16, 8).forEachIndexed { i, h ->
-                                val infiniteTransition = rememberInfiniteTransition()
+                                val infiniteTransition = rememberInfiniteTransition(label="chat_wave")
                                 val animHeight by infiniteTransition.animateFloat(
                                     initialValue = h * 0.4f,
                                     targetValue = h.toFloat(),
@@ -325,7 +317,7 @@ fun AdvancedChatScreen(
                                         .width(3.dp)
                                         .height(animHeight.dp)
                                         .clip(RoundedCornerShape(2.dp))
-                                        .background(bovTeal300),
+                                        .background(MaterialTheme.colorScheme.primary.copy(alpha=0.7f)),
                                 )
                             }
                         }
@@ -351,14 +343,13 @@ fun AdvancedChatScreen(
                                     modifier = Modifier
                                         .widthIn(max = 300.dp)
                                         .clip(RoundedCornerShape(topStart = 18.dp, topEnd = 18.dp, bottomStart = 18.dp, bottomEnd = 6.dp))
-                                        .background(bovTeal400)
+                                        .background(MaterialTheme.colorScheme.primary)
                                         .padding(horizontal = 16.dp, vertical = 12.dp),
                                 ) {
                                     Text(
                                         text = msg.text,
-                                        fontSize = 15.sp,
-                                        lineHeight = 21.sp,
-                                        color = Color.White,
+                                        style = MaterialTheme.typography.bodyLarge,
+                                        color = MaterialTheme.colorScheme.onPrimary,
                                     )
                                 }
                                 Row(
@@ -369,12 +360,12 @@ fun AdvancedChatScreen(
                                     BovIcon(
                                         name = if (msg.via == "voice") "mic" else "keyboard",
                                         size = 10.dp,
-                                        tint = Color.White.copy(alpha = 0.3f),
+                                        tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
                                     )
                                     Text(
                                         text = if (msg.via == "voice") "Voz" else "Texto",
-                                        fontSize = 10.sp,
-                                        color = Color.White.copy(alpha = 0.3f),
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
                                     )
                                 }
                             }
@@ -389,39 +380,29 @@ fun AdvancedChatScreen(
                                     modifier = Modifier
                                         .size(28.dp)
                                         .clip(CircleShape)
-                                        .background(Color.White.copy(alpha = 0.08f)),
+                                        .background(MaterialTheme.colorScheme.surfaceVariant),
                                     contentAlignment = Alignment.Center,
                                 ) {
-                                    BovIcon(name = "sparkles", size = 14.dp, tint = bovTeal200)
+                                    BovIcon(name = "sparkles", size = 14.dp, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                                 }
                                 Column {
                                     Box(
                                         modifier = Modifier
                                             .clip(RoundedCornerShape(topStart = 6.dp, topEnd = 18.dp, bottomStart = 18.dp, bottomEnd = 18.dp))
-                                            .background(Color.White.copy(alpha = 0.06f))
-                                            .border(1.dp, Color.White.copy(alpha = 0.08f), RoundedCornerShape(topStart = 6.dp, topEnd = 18.dp, bottomStart = 18.dp, bottomEnd = 18.dp))
+                                            .background(MaterialTheme.colorScheme.surfaceVariant)
                                             .padding(horizontal = 16.dp, vertical = 12.dp),
                                     ) {
                                         Text(
                                             text = msg.text,
-                                            fontSize = 15.sp,
-                                            lineHeight = 21.75.sp,
-                                            color = Color.White.copy(alpha = 0.9f),
+                                            style = MaterialTheme.typography.bodyLarge,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                                         )
                                     }
 
                                     // File attachment
                                     if (msg.file != null) {
                                         Spacer(Modifier.height(8.dp))
-                                        Box(
-                                            modifier = Modifier
-                                                .fillMaxWidth()
-                                                .clip(RoundedCornerShape(12.dp))
-                                                .background(Color.White.copy(alpha = 0.06f))
-                                                .border(1.dp, Color.White.copy(alpha = 0.08f), RoundedCornerShape(12.dp))
-                                                .clickable { }
-                                                .padding(horizontal = 14.dp, vertical = 10.dp),
-                                        ) {
+                                        BovCard(onClick = { }, modifier = Modifier.fillMaxWidth()) {
                                             Row(
                                                 verticalAlignment = Alignment.CenterVertically,
                                                 horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -430,26 +411,25 @@ fun AdvancedChatScreen(
                                                     modifier = Modifier
                                                         .size(36.dp)
                                                         .clip(RoundedCornerShape(10.dp))
-                                                        .background(bovTeal400),
+                                                        .background(MaterialTheme.colorScheme.primaryContainer),
                                                     contentAlignment = Alignment.Center,
                                                 ) {
-                                                    BovIcon(name = "file-text", size = 18.dp, tint = Color.White)
+                                                    BovIcon(name = "file-text", size = 18.dp, tint = MaterialTheme.colorScheme.onPrimaryContainer)
                                                 }
                                                 Column(modifier = Modifier.weight(1f)) {
                                                     Text(
                                                         text = msg.file.first,
-                                                        fontSize = 13.sp,
+                                                        style = MaterialTheme.typography.bodySmall,
                                                         fontWeight = FontWeight.SemiBold,
-                                                        color = Color.White,
                                                         maxLines = 1,
                                                     )
                                                     Text(
                                                         text = msg.file.second,
-                                                        fontSize = 11.sp,
-                                                        color = Color.White.copy(alpha = 0.4f),
+                                                        style = MaterialTheme.typography.labelSmall,
+                                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                                                     )
                                                 }
-                                                BovIcon(name = "download", size = 20.dp, tint = bovTeal200)
+                                                BovIcon(name = "download", size = 20.dp, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                                             }
                                         }
                                     }
@@ -463,12 +443,12 @@ fun AdvancedChatScreen(
                                         BovIcon(
                                             name = if (speakerOn) "volume-2" else "volume-x",
                                             size = 10.dp,
-                                            tint = Color.White.copy(alpha = 0.3f),
+                                            tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha=0.7f),
                                         )
                                         Text(
                                             text = if (speakerOn) "Reproducido" else "Silenciado",
-                                            fontSize = 10.sp,
-                                            color = Color.White.copy(alpha = 0.3f),
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha=0.7f),
                                         )
                                     }
                                 }
@@ -486,16 +466,15 @@ fun AdvancedChatScreen(
                                 modifier = Modifier
                                     .size(28.dp)
                                     .clip(CircleShape)
-                                    .background(Color.White.copy(alpha = 0.08f)),
+                                    .background(MaterialTheme.colorScheme.surfaceVariant),
                                 contentAlignment = Alignment.Center,
                             ) {
-                                BovIcon(name = "sparkles", size = 14.dp, tint = bovTeal200)
+                                BovIcon(name = "sparkles", size = 14.dp, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                             Box(
                                 modifier = Modifier
                                     .clip(RoundedCornerShape(topStart = 6.dp, topEnd = 18.dp, bottomStart = 18.dp, bottomEnd = 18.dp))
-                                    .background(Color.White.copy(alpha = 0.06f))
-                                    .border(1.dp, Color.White.copy(alpha = 0.08f), RoundedCornerShape(topStart = 6.dp, topEnd = 18.dp, bottomStart = 18.dp, bottomEnd = 18.dp))
+                                    .background(MaterialTheme.colorScheme.surfaceVariant)
                                     .padding(horizontal = 18.dp, vertical = 14.dp),
                             ) {
                                 Row(
@@ -503,7 +482,7 @@ fun AdvancedChatScreen(
                                     verticalAlignment = Alignment.CenterVertically,
                                 ) {
                                     listOf(0, 200, 400).forEach { delayMs ->
-                                        val infiniteTransition = rememberInfiniteTransition()
+                                        val infiniteTransition = rememberInfiniteTransition(label="dot_bounce")
                                         val dotScale by infiniteTransition.animateFloat(
                                             initialValue = 0.6f,
                                             targetValue = 1f,
@@ -517,7 +496,7 @@ fun AdvancedChatScreen(
                                             modifier = Modifier
                                                 .size((8 * dotScale).dp)
                                                 .clip(CircleShape)
-                                                .background(bovTeal300),
+                                                .background(MaterialTheme.colorScheme.primary.copy(alpha=0.7f)),
                                         )
                                     }
                                 }
@@ -527,15 +506,17 @@ fun AdvancedChatScreen(
                 }
 
                 // ─── Bottom controls ───
+                val bottomOutlineColor = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
                         .drawBehind {
+                            val strokeWidth = Dp.Hairline.toPx()
                             drawLine(
-                                color = Color.White.copy(alpha = 0.06f),
-                                start = Offset(0f, 0f),
-                                end = Offset(size.width, 0f),
-                                strokeWidth = Dp.Hairline.toPx(),
+                                color = bottomOutlineColor,
+                                start = Offset(0f, strokeWidth/2),
+                                end = Offset(size.width, strokeWidth/2),
+                                strokeWidth = strokeWidth
                             )
                         },
                 ) {
@@ -544,7 +525,7 @@ fun AdvancedChatScreen(
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .background(Color.White.copy(alpha = 0.03f))
+                                .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha=0.3f))
                                 .padding(horizontal = 16.dp, vertical = 10.dp),
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
                             verticalAlignment = Alignment.CenterVertically,
@@ -552,19 +533,15 @@ fun AdvancedChatScreen(
                             TextField(
                                 value = inputText,
                                 onValueChange = { inputText = it },
-                                placeholder = { Text("Escribe un mensaje…", color = Color.White.copy(alpha = 0.3f)) },
+                                placeholder = { Text("Escribe un mensaje…") },
                                 modifier = Modifier.weight(1f).heightIn(min = 44.dp),
                                 shape = RoundedCornerShape(999.dp),
                                 colors = TextFieldDefaults.colors(
-                                    unfocusedContainerColor = Color.White.copy(alpha = 0.06f),
-                                    focusedContainerColor = Color.White.copy(alpha = 0.06f),
-                                    unfocusedTextColor = Color.White,
-                                    focusedTextColor = Color.White,
-                                    cursorColor = bovTeal400,
+                                    unfocusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+                                    focusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+                                    cursorColor = MaterialTheme.colorScheme.primary,
                                 ),
-                                textStyle = androidx.compose.ui.text.TextStyle(
-                                    fontSize = 15.sp,
-                                ),
+                                textStyle = MaterialTheme.typography.bodyLarge,
                                 singleLine = true,
                             )
                             Box(
@@ -572,16 +549,16 @@ fun AdvancedChatScreen(
                                     .size(44.dp)
                                     .clip(CircleShape)
                                     .background(
-                                        if (inputText.trim().isNotEmpty()) bovTeal400
-                                        else Color.White.copy(alpha = 0.06f)
+                                        if (inputText.trim().isNotEmpty()) MaterialTheme.colorScheme.primary
+                                        else MaterialTheme.colorScheme.surfaceVariant
                                     )
                                     .clickable(enabled = inputText.trim().isNotEmpty()) { sendText() },
                                 contentAlignment = Alignment.Center,
                             ) {
                                 BovIcon(
                                     name = "send", size = 20.dp,
-                                    tint = if (inputText.trim().isNotEmpty()) Color.White
-                                    else Color.White.copy(alpha = 0.3f),
+                                    tint = if (inputText.trim().isNotEmpty()) MaterialTheme.colorScheme.onPrimary
+                                    else MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
                             }
                         }
@@ -604,34 +581,30 @@ fun AdvancedChatScreen(
                                     modifier = Modifier
                                         .size(52.dp)
                                         .clip(CircleShape)
-                                        .background(
-                                            if (speakerOn) Color.White.copy(alpha = 0.08f)
-                                            else Color.White.copy(alpha = 0.20f)
-                                        )
+                                        .background(MaterialTheme.colorScheme.surfaceVariant)
                                         .clickable { speakerOn = !speakerOn },
                                     contentAlignment = Alignment.Center,
                                 ) {
                                     BovIcon(
                                         name = if (speakerOn) "volume-2" else "volume-x",
                                         size = 24.dp,
-                                        tint = if (speakerOn) Color.White else bovNotWorked,
+                                        tint = if (speakerOn) MaterialTheme.colorScheme.onSurfaceVariant else bovNotWorked,
                                     )
                                 }
                                 Spacer(Modifier.height(8.dp))
                                 Text(
                                     text = if (speakerOn) "Bocina" else "Silenciada",
-                                    fontSize = 10.sp,
-                                    color = Color.White.copy(alpha = 0.35f),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f),
                                 )
                             }
 
                             // Mic toggle (big)
                             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                 Box(contentAlignment = Alignment.Center) {
-                                    // Pulse rings when mic on
                                     if (micOn) {
                                         listOf(0, 800).forEach { delayMs ->
-                                            val infiniteTransition = rememberInfiniteTransition()
+                                            val infiniteTransition = rememberInfiniteTransition(label="mic_pulse")
                                             val pulseScale by infiniteTransition.animateFloat(
                                                 initialValue = 1f,
                                                 targetValue = 1.6f,
@@ -654,7 +627,7 @@ fun AdvancedChatScreen(
                                                 modifier = Modifier
                                                     .size((72 * pulseScale).dp)
                                                     .clip(CircleShape)
-                                                    .border(2.dp, bovTeal300.copy(alpha = pulseAlpha), CircleShape),
+                                                    .border(2.dp, MaterialTheme.colorScheme.primary.copy(alpha = pulseAlpha), CircleShape),
                                             )
                                         }
                                     }
@@ -663,22 +636,22 @@ fun AdvancedChatScreen(
                                         modifier = Modifier
                                             .size(72.dp)
                                             .clip(CircleShape)
-                                            .background(if (micOn) bovTeal400 else Color.White.copy(alpha = 0.12f))
+                                            .background(if (micOn) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant)
                                             .clickable { micOn = !micOn },
                                         contentAlignment = Alignment.Center,
                                     ) {
                                         BovIcon(
                                             name = if (micOn) "mic" else "mic-off",
                                             size = 32.dp,
-                                            tint = Color.White,
+                                            tint = if (micOn) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
                                         )
                                     }
                                 }
                                 Spacer(Modifier.height(8.dp))
                                 Text(
                                     text = if (micOn) "Hablando" else "Silenciado",
-                                    fontSize = 10.sp,
-                                    color = Color.White.copy(alpha = 0.35f),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha=0.8f),
                                 )
                             }
 
@@ -692,13 +665,13 @@ fun AdvancedChatScreen(
                                         .clickable { onClose() },
                                     contentAlignment = Alignment.Center,
                                 ) {
-                                    BovIcon(name = "phone-off", size = 24.dp, tint = Color.White)
+                                    BovIcon(name = "phone-off", size = 24.dp)
                                 }
                                 Spacer(Modifier.height(8.dp))
                                 Text(
                                     text = "Colgar",
-                                    fontSize = 10.sp,
-                                    color = Color.White.copy(alpha = 0.35f),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f),
                                 )
                             }
                         }
