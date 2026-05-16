@@ -1,47 +1,54 @@
 package com.bova.Bovapp.ui.screens
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
+import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.withStyle
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.bova.Bovapp.ui.components.*
+import com.bova.Bovapp.ui.components.BovAmount
+import com.bova.Bovapp.ui.components.BovCard
+import com.bova.Bovapp.ui.components.BovIcon
+import com.bova.Bovapp.ui.components.BovScreenHeader
+import com.bova.Bovapp.ui.components.AmountSize
 import com.bova.Bovapp.ui.theme.*
 
-private data class BusSummary(
-    val alias: String,
-    val income: Int,
-    val expense: Int,
-    val profit: Int,
-    val days: Int,
+// ─── Data placeholders ───────────────────────────────────────────────
+
+private data class KpiData(val netProfit: Int, val totalIncome: Int, val totalExpenses: Int)
+private data class BusFullData(val alias: String, val income: Int, val expense: Int, val profit: Int, val days: Int)
+private data class ExpenseByCategory(val category: String, val amount: Int, val percentage: Float)
+private data class ActivityData(val alias: String, val daysWorked: Int, val profitPerDay: Int)
+
+private val allBusData = listOf(
+    BusFullData("a1b", 4620, 1005, 3615, 22),
+    BusFullData("c2d", 5040, 1365, 3675, 24),
+    BusFullData("m3p", 4050, 825, 3225, 20),
+)
+private val expenseData = listOf(
+    ExpenseByCategory("Sueldos", 4875, 0.45f),
+    ExpenseByCategory("Combustible", 3600, 0.33f),
+    ExpenseByCategory("Mantenimiento", 1605, 0.15f),
+    ExpenseByCategory("Otros", 750, 0.07f)
+)
+private val activityData = listOf(
+    ActivityData("c2d", 24, 153),
+    ActivityData("a1b", 22, 164),
+    ActivityData("m3p", 20, 161)
 )
 
-private val BUSES = listOf(
-    BusSummary("a1b", 4620, 1005, 3615, 22),
-    BusSummary("c2d", 5040, 1365, 3675, 24),
-    BusSummary("m3p", 4050, 825, 3225, 20),
-)
+// ─── DashboardScreen ─────────────────────────────────────────────────
 
 @Composable
 fun DashboardScreen(
@@ -50,292 +57,158 @@ fun DashboardScreen(
     activeTab: String,
     paddingValues: PaddingValues = PaddingValues(0.dp),
 ) {
-    val totalProfit = BUSES.sumOf { it.profit }
-    val totalIncome = BUSES.sumOf { it.income }
-    val totalExpense = BUSES.sumOf { it.expense }
-    val maxProfit = BUSES.maxOf { it.profit }
+    var selectedPeriod by remember { mutableStateOf("Este Mes") }
+    val selectedBuses = remember { mutableStateListOf("a1b", "c2d", "m3p") }
 
-    Box(
+    // Filtered data based on selection
+    val filteredBusData = allBusData.filter { it.alias in selectedBuses }
+
+    val filteredKpis = KpiData(
+        netProfit = filteredBusData.sumOf { it.profit },
+        totalIncome = filteredBusData.sumOf { it.income },
+        totalExpenses = filteredBusData.sumOf { it.expense }
+    )
+    val filteredActivityData = activityData.filter { it.alias in selectedBuses }
+
+
+    Column(
         modifier = Modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
-            .padding(paddingValues),
+            .padding(paddingValues)
     ) {
-        Column(modifier = Modifier.fillMaxSize()) {
-            BovScreenHeader(
-                eyebrow = "Octubre 2025",
-                title = "Resumen",
-            )
-
-            Column(
-                modifier = Modifier
-                    .weight(1f)
-                    .padding(horizontal = 20.dp)
-                    .verticalScroll(rememberScrollState()),
+        BovScreenHeader(
+            eyebrow = "Octubre 2025",
+            title = "Dashboard",
+        )
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .padding(horizontal = 20.dp)
+                .verticalScroll(rememberScrollState()),
+        ) {
+            // 1. Period Selector
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.padding(bottom = 16.dp)
             ) {
-                // ─── Hero: total profit ───
-                Column(modifier = Modifier.padding(bottom = 22.dp)) {
-                    Text(
-                        text = "Ganancia neta del mes",
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = bovFg3,
-                        letterSpacing = 0.06.sp,
-                    )
-                    Spacer(Modifier.height(8.dp))
-                    BovAmount(value = totalProfit, size = AmountSize.HERO)
-                    Spacer(Modifier.height(10.dp))
+                listOf("Este Mes", "Este Año", "Personalizado").forEach { period ->
+                    val isSelected = selectedPeriod == period
                     Box(
                         modifier = Modifier
                             .clip(RoundedCornerShape(999.dp))
-                            .background(bovWorkedBg)
-                            .padding(horizontal = 10.dp, vertical = 4.dp),
+                            .background(if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surface)
+                            .clickable { selectedPeriod = period }
+                            .padding(horizontal = 14.dp, vertical = 8.dp),
                     ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(4.dp),
-                        ) {
-                            BovIcon(name = "trending-up", size = 14.dp, tint = bovWorkedStrong)
-                            Text(
-                                text = "+12% vs septiembre",
-                                fontSize = 13.sp,
-                                fontWeight = FontWeight.SemiBold,
-                                color = bovWorkedStrong,
-                            )
-                        }
-                    }
-                }
-
-                // ─── Income / Expense compact ───
-                Row(
-                    modifier = Modifier.fillMaxWidth().padding(bottom = 22.dp),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                ) {
-                    BovCard(modifier = Modifier.weight(1f)) {
-                        Column {
-                            Text(
-                                text = "Ingresos",
-                                fontSize = 11.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = bovFg3,
-                                letterSpacing = 0.04.sp,
-                            )
-                            Spacer(Modifier.height(6.dp))
-                            BovAmount(value = totalIncome, size = AmountSize.MD)
-                        }
-                    }
-                    BovCard(modifier = Modifier.weight(1f)) {
-                        Column {
-                            Text(
-                                text = "Gastos",
-                                fontSize = 11.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = bovFg3,
-                                letterSpacing = 0.04.sp,
-                            )
-                            Spacer(Modifier.height(6.dp))
-                            BovAmount(value = totalExpense, size = AmountSize.MD, color = bovNotWorkedStrong)
-                        }
-                    }
-                }
-
-                // ─── Per-bus comparison bars ───
-                Text(
-                    text = "Por bus",
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = bovFg3,
-                    letterSpacing = 0.06.sp,
-                )
-                Spacer(Modifier.height(10.dp))
-
-                BovCard(modifier = Modifier.fillMaxWidth().padding(bottom = 22.dp)) {
-                    Column(
-                        modifier = Modifier.padding(18.dp, 18.dp, 16.dp, 18.dp),
-                        verticalArrangement = Arrangement.spacedBy(16.dp),
-                    ) {
-                        BUSES.forEach { bus ->
-                            Column {
-                                Row(
-                                    modifier = Modifier.fillMaxWidth().padding(bottom = 6.dp),
-                                    horizontalArrangement = Arrangement.SpaceBetween,
-                                    verticalAlignment = Alignment.CenterVertically,
-                                ) {
-                                    Row(
-                                        verticalAlignment = Alignment.CenterVertically,
-                                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                        modifier = Modifier.weight(1f),
-                                    ) {
-                                        Text(
-                                            text = bus.alias,
-                                            fontFamily = FontFamily.Monospace,
-                                            fontWeight = FontWeight.Bold,
-                                            fontSize = 16.sp,
-                                        )
-                                        Text(
-                                            text = "· ${bus.days} días",
-                                            fontSize = 12.sp,
-                                            color = bovFg3,
-                                        )
-                                    }
-                                    BovAmount(value = bus.profit, size = AmountSize.MD)
-                                }
-                                // Progress bar
-                                Box(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .height(10.dp)
-                                        .clip(RoundedCornerShape(999.dp))
-                                        .background(bovSurface2),
-                                ) {
-                                    val fraction = if (maxProfit > 0) bus.profit.toFloat() / maxProfit else 0f
-                                    Box(
-                                        modifier = Modifier
-                                            .fillMaxHeight()
-                                            .fillMaxWidth(fraction)
-                                            .clip(RoundedCornerShape(999.dp))
-                                            .background(bovAmber400),
-                                    )
-                                }
-                            }
-                        }
-                    }
-                }
-
-                // ─── AI insight ───
-                Text(
-                    text = "Pregúntale a la IA",
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = bovFg3,
-                    letterSpacing = 0.06.sp,
-                )
-                Spacer(Modifier.height(10.dp))
-
-                BovCard(modifier = Modifier.fillMaxWidth().padding(bottom = 14.dp)) {
-                    Column(modifier = Modifier.padding(18.dp)) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        ) {
-                            BovIcon(name = "sparkles", size = 16.dp, tint = bovAmber500)
-                            Text(
-                                text = "Insight",
-                                fontSize = 12.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = bovAmber500,
-                                letterSpacing = 0.04.sp,
-                            )
-                        }
-                        Spacer(Modifier.height(10.dp))
                         Text(
-                            text = buildAnnotatedString {
-                                append("En combustible vas gastando ")
-                                withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { append("S/ 450") }
-                                append(" este mes, un ")
-                                withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { append("22% menos") }
-                                append(" que el promedio. A este ritmo, terminás octubre con ")
-                                withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { append("S/ 10,650") }
-                                append(" de ganancia.")
-                            },
-                            fontSize = 16.sp,
-                            lineHeight = 23.sp,
-                            color = bovInk,
+                            text = period,
+                            fontWeight = FontWeight.SemiBold,
+                            fontSize = 13.sp,
+                            color = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
                         )
-                        Spacer(Modifier.height(14.dp))
-                        @OptIn(ExperimentalLayoutApi::class)
-                        FlowRow(
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            verticalArrangement = Arrangement.spacedBy(8.dp),
-                            modifier = Modifier.fillMaxWidth(),
-                        ) {
-                            listOf("¿Cuánto gané hasta hoy?", "Proyectar 2 meses", "Presupuesto caja chica").forEach { label ->
-                                Box(
-                                    modifier = Modifier
-                                        .clip(RoundedCornerShape(999.dp))
-                                        .background(MaterialTheme.colorScheme.surfaceVariant)
-                                        .clickable { }
-                                        .padding(horizontal = 12.dp, vertical = 8.dp),
-                                ) {
-                                    Text(
-                                        text = label,
-                                        fontSize = 13.sp,
-                                        fontWeight = FontWeight.SemiBold,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    )
-                                }
-                            }
-                        }
                     }
                 }
+            }
 
-                // ─── Documents ───
-                Text(
-                    text = "Documentos",
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = bovFg3,
-                    letterSpacing = 0.06.sp,
-                )
-                Spacer(Modifier.height(10.dp))
+            // Bus Selector
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.padding(bottom = 16.dp)
+            ) {
+                allBusData.map { it.alias }.forEach { busAlias ->
+                    val isSelected = busAlias in selectedBuses
+                    Box(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(999.dp))
+                            .background(if (isSelected) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surface)
+                            .clickable {
+                                if (isSelected) selectedBuses.remove(busAlias) else selectedBuses.add(busAlias)
+                            }
+                            .padding(horizontal = 14.dp, vertical = 8.dp),
+                    ) {
+                        Text(
+                            text = busAlias,
+                            fontFamily = FontFamily.Monospace,
+                            fontWeight = FontWeight.SemiBold,
+                            fontSize = 13.sp,
+                            color = if (isSelected) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurface,
+                        )
+                    }
+                }
+            }
 
-                BovCard(
-                    modifier = Modifier.fillMaxWidth(),
-                    containerColor = MaterialTheme.colorScheme.surface
+
+            // 2. KPIs
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(bottom = 16.dp),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                KpiCard("Ganancia Neta", filteredKpis.netProfit, Modifier.weight(1f))
+                KpiCard("Ingresos", filteredKpis.totalIncome, Modifier.weight(1f))
+                KpiCard("Gastos", filteredKpis.totalExpenses, Modifier.weight(1f), isExpense = true)
+            }
+
+            // 3. Bus Performance Chart
+            DashboardSection(title = "Rendimiento por Bus") {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(150.dp)
+                        .background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(12.dp)),
+                    contentAlignment = Alignment.Center
                 ) {
-                    Column {
-                        listOf(
-                            Triple("Presupuesto noviembre", "hace 2 días", "file-text"),
-                            Triple("Proyección caja chica · 3 meses", "hace 1 semana", "file-text"),
-                            Triple("Calendario octubre · 3 buses", "hoy", "file-spreadsheet"),
-                        ).forEachIndexed { i, (title, time, icon) ->
-                            val isSpreadsheet = icon == "file-spreadsheet"
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(horizontal = 16.dp, vertical = 14.dp),
-                            ) {
-                                Box(
-                                    modifier = Modifier
-                                        .size(36.dp)
-                                        .clip(RoundedCornerShape(10.dp))
-                                        .background(if (isSpreadsheet) bovWorkedBg.copy(alpha=0.5f) else MaterialTheme.colorScheme.surfaceVariant),
-                                    contentAlignment = Alignment.Center,
-                                ) {
-                                    BovIcon(
-                                        name = icon, size = 18.dp,
-                                        tint = if (isSpreadsheet) bovWorkedStrong else MaterialTheme.colorScheme.onSurfaceVariant,
-                                    )
-                                }
-                                Spacer(Modifier.width(12.dp))
-                                Column(modifier = Modifier.weight(1f)) {
-                                    Text(
-                                        text = title,
-                                        fontWeight = FontWeight.SemiBold,
-                                        fontSize = 14.sp,
-                                        color = MaterialTheme.colorScheme.onSurface,
-                                    )
-                                    Text(
-                                        text = time,
-                                        fontSize = 12.sp,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    )
-                                }
-                                Box(
-                                    modifier = Modifier
-                                        .size(44.dp)
-                                        .clip(CircleShape)
-                                        .clickable { },
-                                    contentAlignment = Alignment.Center,
-                                ) {
-                                    BovIcon(name = "download", size = 20.dp, tint = MaterialTheme.colorScheme.onSurfaceVariant)
-                                }
-                            }
-                            if (i < 2) {
-                                HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.5f), thickness = 1.dp)
-                            }
-                        }
+                    Text("Placeholder para Gráfico de Barras", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+
+            // 4. Expense Breakdown
+            DashboardSection(title = "Resumen de Gastos") {
+                expenseData.forEach { expense ->
+                    Row(modifier = Modifier.padding(bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            text = expense.category,
+                            modifier = Modifier.weight(1f),
+                            style = MaterialTheme.typography.bodyMedium,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                        BovAmount(value = expense.amount, size = AmountSize.SM)
+                    }
+                }
+            }
+
+            // 5. AI Insights
+            DashboardSection(title = "Análisis y Proyecciones (IA)") {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        "La ganancia de c2d fue un 15% mayor este mes debido a 3 rutas extra y un gasto reducido en combustible.",
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                    Text(
+                        "Proyección para el próximo mes: S/ 11,625 de ganancia neta.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                }
+            }
+
+
+            // 6. Activity Table
+            DashboardSection(title = "Actividad de la Flota") {
+                // Header
+                Row(modifier = Modifier.padding(bottom = 4.dp)) {
+                    Text("Bus", modifier = Modifier.weight(1f), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text("Días Trab.", modifier = Modifier.width(80.dp), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text("Ganancia/Día", modifier = Modifier.width(100.dp), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                // Rows
+                filteredActivityData.forEach { data ->
+                    Row(modifier = Modifier.padding(vertical = 4.dp)) {
+                        Text(data.alias, modifier = Modifier.weight(1f), fontWeight = FontWeight.SemiBold, fontFamily = FontFamily.Monospace)
+                        Text(data.daysWorked.toString(), modifier = Modifier.width(80.dp), fontFamily = FontFamily.Monospace)
+                        BovAmount(value = data.profitPerDay, size = AmountSize.SM, modifier = Modifier.width(100.dp))
                     }
                 }
             }
@@ -344,6 +217,38 @@ fun DashboardScreen(
     }
 }
 
-// Dp.Hairline for thin borders
-private val Dp.Companion.Hairline get() = 0.5.dp
+@Composable
+private fun DashboardSection(title: String, content: @Composable ColumnScope.() -> Unit) {
+    Column(modifier = Modifier.padding(bottom = 22.dp)) {
+        Text(
+            text = title,
+            style = MaterialTheme.typography.titleSmall,
+            fontWeight = FontWeight.Bold,
+            modifier = Modifier.padding(bottom = 10.dp)
+        )
+        BovCard {
+            Column(modifier = Modifier.fillMaxWidth()) {
+                content()
+            }
+        }
+    }
+}
 
+@Composable
+private fun KpiCard(title: String, value: Int, modifier: Modifier = Modifier, isExpense: Boolean = false) {
+    BovCard(modifier = modifier) {
+        Column {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Spacer(Modifier.height(4.dp))
+            BovAmount(
+                value = value,
+                size = AmountSize.LG,
+                color = if (isExpense) bovNotWorkedStrong else MaterialTheme.colorScheme.onSurface
+            )
+        }
+    }
+}
