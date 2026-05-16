@@ -243,15 +243,17 @@ fun DashboardScreen(
                             color = bovInk,
                         )
                         Spacer(Modifier.height(14.dp))
-                        Row(
+                        @OptIn(ExperimentalLayoutApi::class)
+                        FlowRow(
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp),
                             modifier = Modifier.fillMaxWidth(),
                         ) {
                             listOf("¿Cuánto gané hasta hoy?", "Proyectar 2 meses", "Presupuesto caja chica").forEach { label ->
                                 Box(
                                     modifier = Modifier
                                         .clip(RoundedCornerShape(999.dp))
-                                        .background(bovSurface2)
+                                        .background(MaterialTheme.colorScheme.surfaceVariant)
                                         .clickable { }
                                         .padding(horizontal = 12.dp, vertical = 8.dp),
                                 ) {
@@ -259,7 +261,7 @@ fun DashboardScreen(
                                         text = label,
                                         fontSize = 13.sp,
                                         fontWeight = FontWeight.SemiBold,
-                                        color = bovFg1,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     )
                                 }
                             }
@@ -277,12 +279,9 @@ fun DashboardScreen(
                 )
                 Spacer(Modifier.height(10.dp))
 
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(16.dp))
-                        .background(bovSurface)
-                        .border(1.dp, bovLine, RoundedCornerShape(16.dp)),
+                BovCard(
+                    modifier = Modifier.fillMaxWidth(),
+                    containerColor = MaterialTheme.colorScheme.surface
                 ) {
                     Column {
                         listOf(
@@ -295,30 +294,18 @@ fun DashboardScreen(
                                 verticalAlignment = Alignment.CenterVertically,
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .padding(horizontal = 16.dp, vertical = 14.dp)
-                                    .then(
-                                        if (i < 2) Modifier
-                                            .drawBehind {
-                                                drawLine(
-                                                    color = bovLine,
-                                                    start = Offset(0f, size.height),
-                                                    end = Offset(size.width, size.height),
-                                                    strokeWidth = Dp.Hairline.toPx(),
-                                                )
-                                            }
-                                        else Modifier
-                                    ),
+                                    .padding(horizontal = 16.dp, vertical = 14.dp),
                             ) {
                                 Box(
                                     modifier = Modifier
                                         .size(36.dp)
                                         .clip(RoundedCornerShape(10.dp))
-                                        .background(if (isSpreadsheet) bovWorkedBg else bovTeal50),
+                                        .background(if (isSpreadsheet) bovWorkedBg.copy(alpha=0.5f) else MaterialTheme.colorScheme.surfaceVariant),
                                     contentAlignment = Alignment.Center,
                                 ) {
                                     BovIcon(
                                         name = icon, size = 18.dp,
-                                        tint = if (isSpreadsheet) bovWorkedStrong else bovTeal600,
+                                        tint = if (isSpreadsheet) bovWorkedStrong else MaterialTheme.colorScheme.onSurfaceVariant,
                                     )
                                 }
                                 Spacer(Modifier.width(12.dp))
@@ -327,12 +314,12 @@ fun DashboardScreen(
                                         text = title,
                                         fontWeight = FontWeight.SemiBold,
                                         fontSize = 14.sp,
-                                        color = bovInk,
+                                        color = MaterialTheme.colorScheme.onSurface,
                                     )
                                     Text(
                                         text = time,
                                         fontSize = 12.sp,
-                                        color = bovFg3,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     )
                                 }
                                 Box(
@@ -342,11 +329,11 @@ fun DashboardScreen(
                                         .clickable { },
                                     contentAlignment = Alignment.Center,
                                 ) {
-                                    BovIcon(name = "download", size = 20.dp, tint = bovFg3)
+                                    BovIcon(name = "download", size = 20.dp, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                                 }
                             }
                             if (i < 2) {
-                                HorizontalDivider(color = bovLine, thickness = 1.dp)
+                                HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.5f), thickness = 1.dp)
                             }
                         }
                     }
