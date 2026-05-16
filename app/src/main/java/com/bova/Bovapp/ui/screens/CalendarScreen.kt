@@ -1,5 +1,6 @@
 package com.bova.Bovapp.ui.screens
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -88,6 +89,15 @@ fun CalendarScreen(
     val days = data.statuses
     val busNotes = data.notes
     var tarifa by remember { mutableIntStateOf(TARIFA_DEFAULT) }
+
+    // Handle back press to close modals first
+    BackHandler(enabled = selectedDay != null || showTarifaModal) {
+        if (selectedDay != null) {
+            selectedDay = null
+        } else if (showTarifaModal) {
+            showTarifaModal = false
+        }
+    }
 
     // Summary
     val worked = days.count { it == 0 }

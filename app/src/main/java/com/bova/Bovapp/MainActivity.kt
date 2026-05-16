@@ -11,6 +11,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.rememberNavController
 import com.bova.Bovapp.ui.components.*
 import com.bova.Bovapp.ui.screens.*
 import com.bova.Bovapp.ui.theme.BovAppTheme
@@ -32,7 +35,15 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 fun BovAppNavigation() {
+    val navController = rememberNavController()
     var currentScreen by remember { mutableStateOf("home") }
+
+    // Observe route changes to update the active tab
+    LaunchedEffect(navController) {
+        navController.currentBackStackEntryFlow.collect { backStackEntry ->
+            currentScreen = backStackEntry.destination.route ?: "home"
+        }
+    }
 
     val tabs = remember {
         listOf(
@@ -52,56 +63,70 @@ fun BovAppNavigation() {
                 BovTabBar(
                     tabs = tabs,
                     activeTab = currentScreen,
-                    onTabChange = { currentScreen = it },
-                    onMicClick = { currentScreen = "voice" }
+                    onTabChange = { newRoute ->
+                        navController.navigate(newRoute) {
+                            // Avoid multiple copies of the same destination when re-selecting a tab
+                            launchSingleTop = true
+                            // Restore state when re-selecting a tab
+                            restoreState = true
+                        }
+                    },
+                    onMicClick = { navController.navigate("voice") }
                 )
             }
         },
     ) { innerPadding ->
-        Box(
+        NavHost(
+            navController = navController,
+            startDestination = "home",
             modifier = Modifier
                 .fillMaxSize()
                 .background(MaterialTheme.colorScheme.background)
         ) {
-            when (currentScreen) {
-                "home" -> HomeScreen(
-                    onNavigateToVoice = { currentScreen = "voice" },
-                    onNavigateToTab = { currentScreen = it },
-                    onOpenBus = { currentScreen = "calendar" },
+            composable("home") {
+                HomeScreen(
+                    onNavigateToVoice = { navController.navigate("voice") },
+                    onNavigateToTab = { route -> navController.navigate(route) },
+                    onOpenBus = { navController.navigate("calendar") },
                     activeTab = "home",
                     paddingValues = innerPadding
                 )
-
-                "calendar" -> CalendarScreen(
-                    onBack = { currentScreen = "home" },
-                    onMic = { currentScreen = "voice" },
-                    onTab = { currentScreen = it },
+            }
+            composable("calendar") {
+                CalendarScreen(
+                    onBack = { navController.popBackStack() },
+                    onMic = { navController.navigate("voice") },
+                    onTab = { route -> navController.navigate(route) },
                     activeTab = "calendar",
                     paddingValues = innerPadding
                 )
-
-                "voice" -> VoiceScreen(
-                    onClose = { currentScreen = "home" },
-                    onConfirm = { currentScreen = "home" },
-                    onAdvancedChat = { currentScreen = "advancedchat" },
+            }
+            composable("voice") {
+                VoiceScreen(
+                    onClose = { navController.popBackStack() },
+                    onConfirm = { navController.popBackStack() },
+                    onAdvancedChat = { navController.navigate("advancedchat") },
                 )
-
-                "dashboard" -> DashboardScreen(
-                    onMic = { currentScreen = "voice" },
-                    onTab = { currentScreen = it },
+            }
+            composable("dashboard") {
+                DashboardScreen(
+                    onMic = { navController.navigate("voice") },
+                    onTab = { route -> navController.navigate(route) },
                     activeTab = "dashboard",
                     paddingValues = innerPadding
                 )
-
-                "summary" -> DashboardScreen(
-                    onMic = { currentScreen = "voice" },
-                    onTab = { currentScreen = it },
+            }
+            composable("summary") {
+                DashboardScreen(
+                    onMic = { navController.navigate("voice") },
+                    onTab = { route -> navController.navigate(route) },
                     activeTab = "summary",
                     paddingValues = innerPadding
                 )
-
-                "advancedchat" -> AdvancedChatScreen(
-                    onClose = { currentScreen = "voice" },
+            }
+            composable("advancedchat") {
+                AdvancedChatScreen(
+                    onClose = { navController.popBackStack() },
                 )
             }
         }
