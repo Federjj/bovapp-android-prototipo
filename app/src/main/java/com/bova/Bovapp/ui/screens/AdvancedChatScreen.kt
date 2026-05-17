@@ -64,6 +64,7 @@ fun AdvancedChatScreen(
     onClose: () -> Unit,
 ) {
     var view by remember { mutableStateOf("list") } // "list" | "chat"
+    var navigatingAway by remember { mutableStateOf(false) }
     var activeConv by remember { mutableStateOf(CONVERSATIONS[0]) }
     var messages by remember { mutableStateOf(INITIAL_MESSAGES) }
     var micOn by remember { mutableStateOf(true) }
@@ -74,7 +75,7 @@ fun AdvancedChatScreen(
 
     val scrollState = rememberScrollState()
     
-    BackHandler(enabled = view == "chat") {
+    BackHandler(enabled = view == "chat" && !navigatingAway) {
         view = "list"
     }
 
@@ -134,7 +135,12 @@ fun AdvancedChatScreen(
                             .size(40.dp)
                             .clip(CircleShape)
                             .background(MaterialTheme.colorScheme.surfaceVariant)
-                            .clickable { onClose() },
+                            .clickable {
+                                if (!navigatingAway) {
+                                    navigatingAway = true
+                                    onClose()
+                                }
+                            },
                         contentAlignment = Alignment.Center,
                     ) {
                         BovIcon(name = "chevron-left", size = 22.dp, tint = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -267,7 +273,11 @@ fun AdvancedChatScreen(
                             .size(36.dp)
                             .clip(CircleShape)
                             .background(MaterialTheme.colorScheme.surfaceVariant)
-                            .clickable { view = "list" },
+                            .clickable {
+                                if (!navigatingAway) {
+                                    view = "list"
+                                }
+                            },
                         contentAlignment = Alignment.Center,
                     ) {
                         BovIcon(name = "chevron-left", size = 20.dp, tint = MaterialTheme.colorScheme.onSurfaceVariant)
