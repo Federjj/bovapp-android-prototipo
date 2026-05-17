@@ -13,6 +13,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.IconButton
@@ -92,6 +94,7 @@ fun CalendarScreen(
     var selectedBus by remember { mutableStateOf(initialBus) }
     var selectedDay by remember { mutableStateOf<Int?>(null) }
     var showTarifaModal by remember { mutableStateOf(false) }
+    var showExportMenu by remember { mutableStateOf(false) }
     var showYearPicker by remember { mutableStateOf(false) }
 
     val allData = remember { mutableStateOf(makeDayData()) }
@@ -158,6 +161,56 @@ fun CalendarScreen(
                         BovIcon(name = "chevron-right", size = 24.dp, tint = MaterialTheme.colorScheme.onSurface)
                     }
                 }
+                // Export button
+                Box {
+                    Box(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(999.dp))
+                            .border(1.dp, bovLine, RoundedCornerShape(999.dp))
+                            .background(bovSurface)
+                            .clickable { showExportMenu = true }
+                            .padding(8.dp),
+                    ) {
+                        BovIcon(name = "download", size = 20.dp, tint = bovFg2)
+                    }
+                    DropdownMenu(
+                        expanded = showExportMenu,
+                        onDismissRequest = { showExportMenu = false },
+                    ) {
+                        DropdownMenuItem(
+                            text = {
+                                Text(
+                                    text = "Excel (.xlsx)",
+                                    style = MaterialTheme.typography.bodyMedium,
+                                )
+                            },
+                            onClick = {
+                                showExportMenu = false
+                                // TODO: exportar a Excel
+                            },
+                            leadingIcon = {
+                                BovIcon(name = "file-spreadsheet", size = 20.dp, tint = bovWorkedStrong)
+                            },
+                        )
+                        DropdownMenuItem(
+                            text = {
+                                Text(
+                                    text = "PDF (.pdf)",
+                                    style = MaterialTheme.typography.bodyMedium,
+                                )
+                            },
+                            onClick = {
+                                showExportMenu = false
+                                // TODO: exportar a PDF
+                            },
+                            leadingIcon = {
+                                BovIcon(name = "file-text", size = 20.dp, tint = bovNotWorked)
+                            },
+                        )
+                    }
+                }
+
+                // Tarifa button
                 Box(
                     modifier = Modifier
                         .clip(RoundedCornerShape(999.dp))

@@ -602,36 +602,6 @@ fun AdvancedChatScreen(
                             // Mic toggle (big)
                             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                 Box(contentAlignment = Alignment.Center) {
-                                    if (micOn) {
-                                        listOf(0, 800).forEach { delayMs ->
-                                            val infiniteTransition = rememberInfiniteTransition(label="mic_pulse")
-                                            val pulseScale by infiniteTransition.animateFloat(
-                                                initialValue = 1f,
-                                                targetValue = 1.6f,
-                                                animationSpec = infiniteRepeatable(
-                                                    animation = tween(1600, delayMillis = delayMs, easing = LinearEasing),
-                                                    repeatMode = RepeatMode.Restart,
-                                                ),
-                                                label = "micPulse"
-                                            )
-                                            val pulseAlpha by infiniteTransition.animateFloat(
-                                                initialValue = 0.55f,
-                                                targetValue = 0f,
-                                                animationSpec = infiniteRepeatable(
-                                                    animation = tween(1600, delayMillis = delayMs, easing = LinearEasing),
-                                                    repeatMode = RepeatMode.Restart,
-                                                ),
-                                                label = "micPulseAlpha"
-                                            )
-                                            Box(
-                                                modifier = Modifier
-                                                    .size((72 * pulseScale).dp)
-                                                    .clip(CircleShape)
-                                                    .border(2.dp, MaterialTheme.colorScheme.primary.copy(alpha = pulseAlpha), CircleShape),
-                                            )
-                                        }
-                                    }
-
                                     Box(
                                         modifier = Modifier
                                             .size(72.dp)

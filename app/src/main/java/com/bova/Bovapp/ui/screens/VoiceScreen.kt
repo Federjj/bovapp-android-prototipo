@@ -240,45 +240,15 @@ fun VoiceScreen(
                         }
                         Spacer(Modifier.height(16.dp))
 
-                        // Mic button with pulse
-                        Box(contentAlignment = Alignment.Center) {
-                            val infiniteTransition = rememberInfiniteTransition(label = "pulse_parent")
-                            repeat(2) { i ->
-                                val scale by infiniteTransition.animateFloat(
-                                    initialValue = 1f,
-                                    targetValue = 1.6f,
-                                    animationSpec = infiniteRepeatable(
-                                        animation = tween(1600, delayMillis = i * 800, easing = LinearEasing),
-                                        repeatMode = RepeatMode.Restart,
-                                    ),
-                                    label = "pulse"
-                                )
-                                val alpha by infiniteTransition.animateFloat(
-                                    initialValue = 0.55f,
-                                    targetValue = 0f,
-                                    animationSpec = infiniteRepeatable(
-                                        animation = tween(1600, delayMillis = i * 800, easing = LinearEasing),
-                                        repeatMode = RepeatMode.Restart,
-                                    ),
-                                    label = "pulseAlpha"
-                                )
-                                Box(
-                                    modifier = Modifier
-                                        .size((96 * scale).dp)
-                                        .clip(CircleShape)
-                                        .border(3.dp, MaterialTheme.colorScheme.primary.copy(alpha = alpha), CircleShape),
-                                )
-                            }
-
-                            Surface(
-                                shape = CircleShape,
-                                color = MaterialTheme.colorScheme.primary,
-                                shadowElevation = 12.dp,
-                                modifier = Modifier.size(96.dp),
-                            ) {
-                                Box(contentAlignment = Alignment.Center) {
-                                    BovIcon(name = "mic", size = 40.dp, tint = MaterialTheme.colorScheme.onPrimary)
-                                }
+                        // Mic button
+                        Surface(
+                            shape = CircleShape,
+                            color = MaterialTheme.colorScheme.primary,
+                            tonalElevation = 3.dp,
+                            modifier = Modifier.size(96.dp),
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                BovIcon(name = "mic", size = 40.dp, tint = MaterialTheme.colorScheme.onPrimary)
                             }
                         }
                         Spacer(Modifier.height(12.dp))
