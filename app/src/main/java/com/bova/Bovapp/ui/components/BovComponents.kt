@@ -367,7 +367,7 @@ fun BovScreenHeader(
     action: @Composable (() -> Unit)? = null,
     onBack: (() -> Unit)? = null,
 ) {
-    Column(modifier = modifier.padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 16.dp)) {
+    Column(modifier = modifier.padding(start = 20.dp, end = 20.dp, top = 16.dp, bottom = 16.dp)) {
         if (onBack != null) {
             IconButton(onClick = onBack) {
                 BovIcon(name = "chevron-left", size = 24.dp, tint = MaterialTheme.colorScheme.onBackground)

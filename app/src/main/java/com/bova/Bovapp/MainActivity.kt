@@ -3,6 +3,7 @@ package com.bova.Bovapp
 import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.background
@@ -79,7 +80,7 @@ fun BovAppNavigation() {
     ) { innerPadding ->
         NavHost(
             navController = navController,
-            startDestination = "home",
+            startDestination = "voice",
             modifier = Modifier
                 .fillMaxSize()
                 .background(MaterialTheme.colorScheme.background)
@@ -103,9 +104,26 @@ fun BovAppNavigation() {
                 )
             }
             composable("voice") {
+                // Intercept hardware back to go to home instead of exiting
+                BackHandler {
+                    navController.navigate("home") {
+                        launchSingleTop = true
+                        restoreState = true
+                    }
+                }
                 VoiceScreen(
-                    onClose = { navController.popBackStack() },
-                    onConfirm = { navController.popBackStack() },
+                    onClose = {
+                        navController.navigate("home") {
+                            launchSingleTop = true
+                            restoreState = true
+                        }
+                    },
+                    onConfirm = {
+                        navController.navigate("home") {
+                            launchSingleTop = true
+                            restoreState = true
+                        }
+                    },
                     onAdvancedChat = { navController.navigate("advancedchat") },
                 )
             }
