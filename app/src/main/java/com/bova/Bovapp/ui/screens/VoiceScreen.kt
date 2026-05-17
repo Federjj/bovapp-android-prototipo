@@ -110,17 +110,17 @@ fun VoiceScreen(
                 }
             }
 
-            // Transcript area
+            // Centered content area (transcript + mic/actions unificados)
             Box(
                 modifier = Modifier
                     .weight(1f)
-                    .padding(horizontal = 24.dp)
-                    .padding(top = 32.dp),
-                contentAlignment = Alignment.BottomStart,
+                    .fillMaxWidth()
+                    .padding(horizontal = 24.dp),
+                contentAlignment = Alignment.Center,
             ) {
                 when (phase) {
                     VoicePhase.PARSED, VoicePhase.SAVED -> {
-                        Column {
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
                             Text(
                                 text = "TE ENTENDÍ",
                                 style = MaterialTheme.typography.labelMedium,
@@ -189,108 +189,101 @@ fun VoiceScreen(
                                     }
                                 }
                             }
-                        }
-                    }
-                    VoicePhase.LISTENING -> {
-                        Text(
-                            text = "trescientos soles…",
-                            style = MaterialTheme.typography.headlineSmall,
-                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
-                        )
-                    }
-                }
-            }
 
-            // Mic / Actions
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 24.dp)
-                    .padding(bottom = 40.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-            ) {
-                when (phase) {
-                    VoicePhase.LISTENING -> {
-                        Row(
-                            verticalAlignment = Alignment.Bottom,
-                            horizontalArrangement = Arrangement.Center,
-                            modifier = Modifier.height(36.dp),
-                        ) {
-                            val heights = listOf(12, 24, 18, 32, 20, 28, 14, 22, 10, 26, 18)
-                            heights.forEachIndexed { i, h ->
-                                val infiniteTransition = rememberInfiniteTransition(label = "wave_parent")
-                                val animHeight by infiniteTransition.animateFloat(
-                                    initialValue = h * 0.4f,
-                                    targetValue = h.toFloat(),
-                                    animationSpec = infiniteRepeatable(
-                                        animation = tween(600, delayMillis = i * 80),
-                                        repeatMode = RepeatMode.Reverse,
-                                    ),
-                                    label = "wave"
-                                )
-                                Box(
-                                    modifier = Modifier
-                                        .width(4.dp)
-                                        .height(animHeight.dp)
-                                        .clip(RoundedCornerShape(2.dp))
-                                        .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.5f)),
-                                )
-                                Spacer(Modifier.width(4.dp))
+                            Spacer(Modifier.height(28.dp))
+
+                            // Actions (Editar/Guardar o Guardado)
+                            if (phase == VoicePhase.PARSED) {
+                                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                    BovButton(
+                                        text = "Reintentar",
+                                        variant = BovButtonVariant.GHOST,
+                                        modifier = Modifier.weight(1f),
+                                        onClick = { phase = VoicePhase.LISTENING },
+                                    )
+                                    BovButton(
+                                        text = "Guardar",
+                                        icon = "check",
+                                        modifier = Modifier.weight(1f),
+                                        onClick = {
+                                            phase = VoicePhase.SAVED
+                                            scope.launch {
+                                                kotlinx.coroutines.delay(700)
+                                                phase = VoicePhase.LISTENING
+                                            }
+                                        },
+                                    )
+                                }
+                            } else {
+                                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
+                                    BovIcon(name = "check-circle", size = 28.dp, tint = bovWorked)
+                                    Spacer(Modifier.width(10.dp))
+                                    Text(
+                                        text = "Guardado",
+                                        style = MaterialTheme.typography.bodyLarge,
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = bovWorked,
+                                    )
+                                }
                             }
                         }
-                        Spacer(Modifier.height(16.dp))
-
-                        // Mic button
-                        Surface(
-                            shape = CircleShape,
-                            color = MaterialTheme.colorScheme.primary,
-                            tonalElevation = 3.dp,
-                            modifier = Modifier.size(96.dp),
-                        ) {
-                            Box(contentAlignment = Alignment.Center) {
-                                BovIcon(name = "mic", size = 40.dp, tint = MaterialTheme.colorScheme.onPrimary)
-                            }
-                        }
-                        Spacer(Modifier.height(12.dp))
-                        Text(
-                            text = "Toca para detener",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
                     }
 
-                    VoicePhase.PARSED -> {
-                        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                            BovButton(
-                                text = "Editar",
-                                variant = BovButtonVariant.GHOST,
-                                modifier = Modifier.weight(1f),
-                                onClick = { },
-                            )
-                            BovButton(
-                                text = "Guardar",
-                                icon = "check",
-                                modifier = Modifier.weight(2f),
-                                onClick = {
-                                    phase = VoicePhase.SAVED
-                                    scope.launch {
-                                        kotlinx.coroutines.delay(700)
-                                        onConfirm()
-                                    }
-                                },
-                            )
-                        }
-                    }
-
-                    VoicePhase.SAVED -> {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            BovIcon(name = "check-circle", size = 28.dp, tint = bovWorked)
-                            Spacer(Modifier.width(10.dp))
+                    VoicePhase.LISTENING -> {
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
                             Text(
-                                text = "Guardado",
-                                style = MaterialTheme.typography.bodyLarge,
-                                fontWeight = FontWeight.SemiBold,
-                                color = bovWorked,
+                                text = "trescientos soles…",
+                                style = MaterialTheme.typography.headlineSmall,
+                                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
+                            )
+                            Spacer(Modifier.height(32.dp))
+
+                            // Wave bars
+                            Row(
+                                verticalAlignment = Alignment.Bottom,
+                                horizontalArrangement = Arrangement.Center,
+                                modifier = Modifier.height(36.dp),
+                            ) {
+                                val heights = listOf(12, 24, 18, 32, 20, 28, 14, 22, 10, 26, 18)
+                                heights.forEachIndexed { i, h ->
+                                    val infiniteTransition = rememberInfiniteTransition(label = "wave_parent")
+                                    val animHeight by infiniteTransition.animateFloat(
+                                        initialValue = h * 0.4f,
+                                        targetValue = h.toFloat(),
+                                        animationSpec = infiniteRepeatable(
+                                            animation = tween(600, delayMillis = i * 80),
+                                            repeatMode = RepeatMode.Reverse,
+                                        ),
+                                        label = "wave"
+                                    )
+                                    Box(
+                                        modifier = Modifier
+                                            .width(4.dp)
+                                            .height(animHeight.dp)
+                                            .clip(RoundedCornerShape(2.dp))
+                                            .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.5f)),
+                                    )
+                                    Spacer(Modifier.width(4.dp))
+                                }
+                            }
+                            Spacer(Modifier.height(16.dp))
+
+                            // Mic button
+                            Surface(
+                                shape = CircleShape,
+                                color = MaterialTheme.colorScheme.primary,
+                                tonalElevation = 3.dp,
+                                modifier = Modifier.size(96.dp),
+                            ) {
+                                Box(contentAlignment = Alignment.Center) {
+                                    BovIcon(name = "mic", size = 40.dp, tint = MaterialTheme.colorScheme.onPrimary)
+                                }
+                            }
+                            Spacer(Modifier.height(12.dp))
+                            Text(
+                                text = "Toca para detener",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
                     }
