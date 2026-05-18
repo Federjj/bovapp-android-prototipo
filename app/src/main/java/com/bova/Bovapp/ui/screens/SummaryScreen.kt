@@ -53,23 +53,21 @@ fun SummaryScreen(
     val totalExpense = BUSES.sumOf { it.expense }
     val maxProfit = BUSES.maxOf { it.profit }
 
-    Column(
+    Box(
         modifier = Modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
             .padding(paddingValues)
     ) {
-        BovScreenHeader(
-            eyebrow = "Octubre 2025",
-            title = "Resumen",
-        )
-
+        // ─── Scrollable content — pasa detrás del header ───
         Column(
             modifier = Modifier
-                .weight(1f)
-                .padding(horizontal = 20.dp)
-                .verticalScroll(rememberScrollState()),
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 20.dp),
         ) {
+            Spacer(Modifier.height(96.dp)) // espacio para header overlay
+
             // Hero: total profit
             Column(modifier = Modifier.padding(bottom = 22.dp)) {
                 Text(
@@ -296,6 +294,15 @@ fun SummaryScreen(
                     }
                 }
             }
+
+            Spacer(Modifier.height(100.dp)) // espacio para bottom bar glass overlay
         }
+
+        // ─── Header OVERLAY — contenido scrolleable pasa detrás ───
+        BovScreenHeader(
+            eyebrow = "Octubre 2025",
+            title = "Resumen",
+            modifier = Modifier.align(Alignment.TopCenter)
+        )
     }
 }

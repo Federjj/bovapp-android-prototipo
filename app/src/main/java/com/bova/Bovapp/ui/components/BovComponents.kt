@@ -4,7 +4,6 @@ import androidx.compose.animation.core.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
@@ -17,6 +16,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -282,13 +282,13 @@ fun BovTabBar(
     ) {
         Surface(
             shape = RoundedCornerShape(28.dp),
-            color = if (isSystemInDarkTheme()) bovGlassInk else bovSurface,
+            color = bovGlassBg,
             border = androidx.compose.foundation.BorderStroke(
                 1.dp,
-                if (isSystemInDarkTheme()) Color.White.copy(alpha = 0.1f) else bovLine
+                bovLine.copy(alpha = 0.5f)
             ),
-            shadowElevation = if (isSystemInDarkTheme()) 0.dp else 4.dp,
-            modifier = Modifier.fillMaxWidth()
+            tonalElevation = 3.dp,
+            modifier = Modifier.fillMaxWidth(),
         ) {
             Row(
                 modifier = Modifier
@@ -308,8 +308,6 @@ fun BovTabBar(
                             .padding(vertical = 4.dp),
                     ) {
                         if (tab.isCta) {
-                            // Reserve space matching icon(20dp)+spacer(2dp)
-                            // so the label baseline aligns with other tabs
                             Spacer(Modifier.height(22.dp))
                         } else {
                             BovIcon(
@@ -332,8 +330,7 @@ fun BovTabBar(
             }
         }
 
-        // Mic CTA flotante — solo el botón; la etiqueta "Hablar" vive dentro del Row
-        // para que su baseline coincida exactamente con los otros tabs
+        // Mic CTA flotante
         Box(
             modifier = Modifier
                 .align(Alignment.TopCenter)
@@ -367,39 +364,61 @@ fun BovScreenHeader(
     action: @Composable (() -> Unit)? = null,
     onBack: (() -> Unit)? = null,
 ) {
-    Column(modifier = modifier.padding(start = 20.dp, end = 20.dp, top = 16.dp, bottom = 16.dp)) {
-        if (onBack != null) {
-            IconButton(onClick = onBack) {
-                BovIcon(name = "chevron-left", size = 24.dp, tint = MaterialTheme.colorScheme.onBackground)
-            }
-        }
-        Row(
-            verticalAlignment = Alignment.Bottom,
-            horizontalArrangement = Arrangement.SpaceBetween,
+    val glassColor = bovGlassBg
+
+    Box(modifier = modifier.fillMaxWidth()) {
+        Surface(
+            color = glassColor,
+            tonalElevation = 2.dp,
             modifier = Modifier.fillMaxWidth(),
         ) {
-            Column {
-                if (eyebrow != null) {
-                    Text(
-                        text = eyebrow.uppercase(),
-                        style = MaterialTheme.typography.labelMedium,
-                        fontWeight = FontWeight.Medium,
-                        color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.6f),
-                        letterSpacing = 0.06.sp,
-                    )
+            Column(modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 16.dp, bottom = 16.dp)) {
+                if (onBack != null) {
+                    IconButton(onClick = onBack) {
+                        BovIcon(name = "chevron-left", size = 24.dp, tint = MaterialTheme.colorScheme.onBackground)
+                    }
                 }
-                Text(
-                    text = title,
-                    style = MaterialTheme.typography.displaySmall,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onBackground,
-                )
+                Row(
+                    verticalAlignment = Alignment.Bottom,
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Column {
+                        if (eyebrow != null) {
+                            Text(
+                                text = eyebrow.uppercase(),
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = FontWeight.Medium,
+                                color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.6f),
+                                letterSpacing = 0.06.sp,
+                            )
+                        }
+                        Text(
+                            text = title,
+                            style = MaterialTheme.typography.displaySmall,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onBackground,
+                        )
+                    }
+                    if (action != null) action()
+                }
             }
-            if (action != null) action()
         }
+
+        // ─── Gradient scrim at bottom — frosted edge where glass meets content ───
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(8.dp)
+                .align(Alignment.BottomCenter)
+                .background(
+                    brush = androidx.compose.ui.graphics.Brush.verticalGradient(
+                        colors = listOf(glassColor, Color.Transparent)
+                    )
+                )
+        )
     }
 }
-
 // ═══════════════════════════════════════════════════════════════
 // Card
 // ═══════════════════════════════════════════════════════════════
@@ -499,12 +518,16 @@ fun GlassSurface(
     modifier: Modifier = Modifier,
     content: @Composable () -> Unit,
 ) {
+    val glassSurfaceColor = bovGlassBg
+    val borderColor = Color.White.copy(alpha = 0.6f)
+
     Surface(
         modifier = modifier,
         shape = RoundedCornerShape(16.dp),
-        color = bovGlassBg,
-        border = androidx.compose.foundation.BorderStroke(1.dp, Color.White.copy(alpha = 0.6f)),
-        shadowElevation = 4.dp,
+        color = glassSurfaceColor,
+        border = androidx.compose.foundation.BorderStroke(1.dp, borderColor),
+        tonalElevation = 3.dp,
+        shadowElevation = 0.dp,
     ) {
         content()
     }

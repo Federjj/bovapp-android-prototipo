@@ -111,20 +111,21 @@ fun DashboardScreen(
     val worstMonth = if (selectedPeriod == "Este Año") yearlyBreakdownData.minByOrNull { it.profit } else null
 
 
-    Column(
+    Box(
         modifier = Modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
             .padding(paddingValues)
     ) {
-        BovScreenHeader(eyebrow = "Octubre 2025", title = "Dashboard")
-
+        // ─── Scrollable content — pasa detrás del header ───
         Column(
             modifier = Modifier
-                .weight(1f)
-                .padding(horizontal = 20.dp)
-                .verticalScroll(rememberScrollState()),
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 20.dp),
         ) {
+            Spacer(Modifier.height(96.dp)) // espacio para header overlay
+
             // 1. Period Selector
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(bottom = 16.dp)) {
                 listOf("Este Mes", "Este Año", "Personalizado").forEach { period ->
@@ -271,7 +272,15 @@ fun DashboardScreen(
                 }
             }
             Spacer(Modifier.height(20.dp))
+            Spacer(Modifier.height(100.dp)) // espacio para bottom bar glass overlay
         }
+
+        // ─── Header OVERLAY — contenido scrolleable pasa detrás ───
+        BovScreenHeader(
+            eyebrow = "Octubre 2025",
+            title = "Dashboard",
+            modifier = Modifier.align(Alignment.TopCenter)
+        )
     }
 }
 

@@ -68,15 +68,19 @@ val bovLine: Color get() = if (isBovDarkTheme.value) bovLine_D else bovLine_L
 val bovLine2: Color get() = if (isBovDarkTheme.value) bovLine2_D else bovLine2_L
 
 // ═══════════════════════════════════════════════════════════════
-// Static backgrounds (never switch — match light-theme values)
+// Glass backgrounds (static — app is always light theme)
 // ═══════════════════════════════════════════════════════════════
 val bovSurface: Color = bovSurface_L
 val bovSurface2: Color = bovSurface2_L
 val bovBg: Color = bovBg_L
 val bovBgDeep: Color = bovBgDeep_L
-val bovGlassBg: Color = bovGlassBg_L
-val bovGlassBgStrong: Color = bovGlassBgStrong_L
-val bovGlassInk: Color = bovGlassInk_L
+
+/** Frosted white glass — 80% opaque (0xCC = 204/255). Background subtly shows through. */
+val bovGlassBg: Color = Color(0xCCFFFFFF)
+/** Stronger glass — 90% opaque. For emphasis. */
+val bovGlassBgStrong: Color = Color(0xE6FFFFFF)
+/** Dark-tinted glass — 60% dark teal. Used sparingly for depth. */
+val bovGlassInk: Color = Color(0x990F1A1D)
 
 // ═══════════════════════════════════════════════════════════════
 // Semantic (static)

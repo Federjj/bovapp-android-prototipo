@@ -75,16 +75,15 @@ private val bovDarkColorScheme = darkColorScheme(
 
 @Composable
 fun BovAppTheme(
-    darkTheme: Boolean = isSystemInDarkTheme(),
+    @Suppress("UNUSED_PARAMETER")
+    darkTheme: Boolean = false,
     content: @Composable () -> Unit
 ) {
-    // Sync the package-level toggle so theme-aware vals (bovFg1, bovBg, etc.) react
-    isBovDarkTheme.value = darkTheme
-
-    val colorScheme = if (darkTheme) bovDarkColorScheme else bovLightColorScheme
+    // Always light theme
+    isBovDarkTheme.value = false
 
     MaterialTheme(
-        colorScheme = colorScheme,
+        colorScheme = bovLightColorScheme,
         typography = bovTypography,
         content = content
     )

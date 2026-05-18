@@ -11,7 +11,9 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
@@ -59,32 +61,19 @@ fun BovAppNavigation() {
 
     val showTabBar = currentScreen in listOf("home", "calendar", "dashboard", "summary")
 
-    Scaffold(
-        bottomBar = {
-            if (showTabBar) {
-                BovTabBar(
-                    tabs = tabs,
-                    activeTab = currentScreen,
-                    onTabChange = { newRoute ->
-                        navController.navigate(newRoute) {
-                            // Avoid multiple copies of the same destination when re-selecting a tab
-                            launchSingleTop = true
-                            // Restore state when re-selecting a tab
-                            restoreState = true
-                        }
-                    },
-                    onMicClick = { navController.navigate("voice") }
-                )
-            }
-        },
-    ) { innerPadding ->
-        NavHost(
-            navController = navController,
-            startDestination = "voice",
-            modifier = Modifier
-                .fillMaxSize()
-                .background(MaterialTheme.colorScheme.background)
-        ) {
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background)
+    ) {
+        Scaffold(
+            containerColor = Color.Transparent,
+        ) { innerPadding ->
+            NavHost(
+                navController = navController,
+                startDestination = "voice",
+                modifier = Modifier.fillMaxSize(),
+            ) {
             composable("home") {
                 HomeScreen(
                     onNavigateToVoice = { navController.navigate("voice") },
@@ -146,6 +135,23 @@ fun BovAppNavigation() {
                     onClose = { navController.popBackStack() },
                 )
             }
+        }
+        }
+
+        // Bottom bar OVERLAY — contenido scrolleable pasa detrás para efecto glass
+        if (showTabBar) {
+            BovTabBar(
+                tabs = tabs,
+                activeTab = currentScreen,
+                onTabChange = { newRoute ->
+                    navController.navigate(newRoute) {
+                        launchSingleTop = true
+                        restoreState = true
+                    }
+                },
+                onMicClick = { navController.navigate("voice") },
+                modifier = Modifier.align(Alignment.BottomCenter)
+            )
         }
     }
 }
