@@ -35,6 +35,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import com.bova.Bovapp.ui.components.*
 import com.bova.Bovapp.ui.theme.*
 import java.time.YearMonth
@@ -119,13 +121,14 @@ fun CalendarScreen(
     val income = worked * tarifa
     val profit = income - totalExpense
 
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
-            .padding(paddingValues),
-    ) {
-        Column(modifier = Modifier.fillMaxSize()) {
+    Box(modifier = Modifier.fillMaxSize()) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(MaterialTheme.colorScheme.background)
+                .padding(paddingValues),
+        ) {
+            Column(modifier = Modifier.fillMaxSize()) {
             Spacer(Modifier.height(16.dp))
             // Custom header with month navigation
             Row(
@@ -428,7 +431,7 @@ fun CalendarScreen(
             }
         }
 
-        // Year Picker Dialog
+        // Year Picker Dialog (outside padded box — full screen)
         if (showYearPicker) {
             YearPickerDialog(
                 currentYear = currentMonth.get(Calendar.YEAR),
@@ -440,7 +443,7 @@ fun CalendarScreen(
             )
         }
 
-        // Day detail (if a day is selected)
+        // Day detail bottom sheet (outside padded box — full screen)
         if (selectedDay != null) {
             DayDetailSheet(
                 day = selectedDay!!,
@@ -468,7 +471,7 @@ fun CalendarScreen(
             )
         }
 
-        // Tarifa modal overlay
+        // Tarifa modal bottom sheet (outside padded box — full screen)
         if (showTarifaModal) {
             TarifaModalSheet(
                 tarifa = tarifa,
@@ -479,6 +482,8 @@ fun CalendarScreen(
                 },
             )
         }
+        }
+
     }
 }
 
@@ -595,329 +600,305 @@ private fun DayDetailSheet(
     val surfaceColor = MaterialTheme.colorScheme.surface
     val primaryColor = MaterialTheme.colorScheme.primary
 
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(Color.Black.copy(alpha = 0.5f))
-            .clickable { onClose() },
-        contentAlignment = Alignment.BottomCenter
+    Dialog(
+        onDismissRequest = onClose,
+        properties = DialogProperties(usePlatformDefaultWidth = false),
     ) {
-        Column(
+        Box(
             modifier = Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp))
-                .background(surfaceColor)
-                .clickable(enabled = false) { }
-                .padding(top = 16.dp),
+                .fillMaxSize()
+                .background(Color.Black.copy(alpha = 0.5f))
+                .clickable { onClose() },
+            contentAlignment = Alignment.BottomCenter
         ) {
-            Box(
-                modifier = Modifier
-                    .width(36.dp)
-                    .height(4.dp)
-                    .clip(RoundedCornerShape(2.dp))
-                    .background(outlineVariant)
-                    .align(Alignment.CenterHorizontally),
-            )
-            Spacer(Modifier.height(16.dp))
-
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .verticalScroll(rememberScrollState())
-                    .padding(start = 20.dp, end = 20.dp, bottom = 32.dp)
+                    .clip(RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp))
+                    .background(surfaceColor)
+                    .clickable(enabled = false) { }
+                    .navigationBarsPadding()
+                    .padding(top = 16.dp),
             ) {
-                // Header
-                Row(
+                Box(
                     modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(bottom = 12.dp)
-                        .drawBehind {
-                            drawLine(
-                                color = outlineVariant,
-                                start = Offset(0f, size.height),
-                                end = Offset(size.width, size.height),
-                                strokeWidth = Dp.Hairline.toPx(),
-                            )
-                        }
-                        .padding(bottom = 12.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                ) {
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Text(
-                            text = "$day",
-                            fontFamily = FontFamily.Monospace,
-                            fontWeight = FontWeight.ExtraBold,
-                            style = MaterialTheme.typography.headlineSmall,
-                            color = onSurface,
-                        )
-                        Column {
-                            Text(
-                                text = "Oct $day, 2025",
-                                style = MaterialTheme.typography.titleSmall,
-                                color = onSurfaceVariant,
-                            )
-                            Text(
-                                text = bus,
-                                fontFamily = FontFamily.Monospace,
-                                style = MaterialTheme.typography.bodySmall,
-                                fontWeight = FontWeight.SemiBold,
-                                color = primaryColor,
-                            )
-                        }
-                    }
-                    Box(
-                        modifier = Modifier
-                            .size(32.dp)
-                            .clip(CircleShape)
-                            .border(1.dp, outlineVariant, CircleShape)
-                            .background(surfaceColor)
-                            .clickable { onClose() },
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        BovIcon(name = "x", size = 16.dp, tint = onSurfaceVariant)
-                    }
-                }
+                        .width(36.dp)
+                        .height(4.dp)
+                        .clip(RoundedCornerShape(2.dp))
+                        .background(outlineVariant)
+                        .align(Alignment.CenterHorizontally),
+                )
+                Spacer(Modifier.height(16.dp))
 
-                // Work status toggle
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(vertical = 12.dp)
-                        .drawBehind {
-                            drawLine(
-                                color = bovLine,
-                                start = Offset(0f, size.height),
-                                end = Offset(size.width, size.height),
-                                strokeWidth = Dp.Hairline.toPx(),
-                            )
-                        }
-                        .padding(bottom = 12.dp),
+                        .verticalScroll(rememberScrollState())
+                        .padding(start = 20.dp, end = 20.dp, bottom = 32.dp)
                 ) {
-                    Text(
-                        text = "Estado",
-                        style = MaterialTheme.typography.labelSmall,
-                        fontWeight = FontWeight.Bold,
-                        color = bovFg3,
-                        letterSpacing = 0.04.sp,
-                    )
-                    Spacer(Modifier.height(8.dp))
-                    if (!editing && status < 2) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Box(
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .clip(RoundedCornerShape(12.dp))
-                                    .background(statusBg)
-                                    .border(2.dp, statusColor, RoundedCornerShape(12.dp)),
-                                contentAlignment = Alignment.Center,
-                            ) {
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                    modifier = Modifier.padding(vertical = 10.dp),
-                                ) {
-                                    BovIcon(name = statusIcon, size = 18.dp, tint = statusColor)
-                                    Text(
-                                        text = statusLabel,
-                                        fontWeight = FontWeight.Bold,
-                                        style = MaterialTheme.typography.bodyLarge,
-                                        color = statusColor,
-                                    )
-                                }
+                    // Header
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(bottom = 12.dp)
+                            .drawBehind {
+                                drawLine(
+                                    color = outlineVariant,
+                                    start = Offset(0f, size.height),
+                                    end = Offset(size.width, size.height),
+                                    strokeWidth = Dp.Hairline.toPx(),
+                                )
                             }
-                            Box(
-                                modifier = Modifier
-                                    .size(40.dp)
-                                    .clip(RoundedCornerShape(10.dp))
-                                    .border(1.dp, outlineVariant, RoundedCornerShape(10.dp))
-                                    .clickable { editing = true },
-                                contentAlignment = Alignment.Center,
-                            ) {
-                                BovIcon(name = "pencil", size = 16.dp, tint = bovFg2)
+                            .padding(bottom = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                    ) {
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            Text(
+                                text = "$day",
+                                fontFamily = FontFamily.Monospace,
+                                fontWeight = FontWeight.ExtraBold,
+                                style = MaterialTheme.typography.headlineSmall,
+                                color = onSurface,
+                            )
+                            Column {
+                                Text(
+                                    text = "Oct $day, 2025",
+                                    style = MaterialTheme.typography.titleSmall,
+                                    color = onSurfaceVariant,
+                                )
+                                Text(
+                                    text = bus,
+                                    fontFamily = FontFamily.Monospace,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = primaryColor,
+                                )
                             }
                         }
-                    } else {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        Box(
+                            modifier = Modifier
+                                .size(32.dp)
+                                .clip(CircleShape)
+                                .border(1.dp, outlineVariant, CircleShape)
+                                .background(surfaceColor)
+                                .clickable { onClose() },
+                            contentAlignment = Alignment.Center,
                         ) {
-                            // Trabajó button
-                            Box(
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .clip(RoundedCornerShape(12.dp))
-                                    .background(if (status == 0) bovWorkedBg else bovSurface)
-                                    .border(
-                                        if (status == 0) 2.dp else 1.dp,
-                                        if (status == 0) bovWorked else bovLine,
-                                        RoundedCornerShape(12.dp),
-                                    )
-                                    .clickable { onSetStatus(0); editing = false },
-                                contentAlignment = Alignment.Center,
-                            ) {
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                    modifier = Modifier.padding(vertical = 12.dp),
-                                ) {
-                                    BovIcon(
-                                        name = "check-circle-2", size = 18.dp,
-                                        tint = if (status == 0) bovWorkedStrong else bovFg3,
-                                    )
-                                    Text(
-                                        text = "Trabajó",
-                                        fontWeight = FontWeight.Bold,
-                                        style = MaterialTheme.typography.bodyLarge,
-                                        color = if (status == 0) bovWorkedStrong else bovFg2,
-                                    )
-                                }
-                            }
-                            // No trabajó button
-                            Box(
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .clip(RoundedCornerShape(12.dp))
-                                    .background(if (status == 1) bovNotWorkedBg else bovSurface)
-                                    .border(
-                                        if (status == 1) 2.dp else 1.dp,
-                                        if (status == 1) bovNotWorked else bovLine,
-                                        RoundedCornerShape(12.dp),
-                                    )
-                                    .clickable { onSetStatus(1); editing = false },
-                                contentAlignment = Alignment.Center,
-                            ) {
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                    modifier = Modifier.padding(vertical = 12.dp),
-                                ) {
-                                    BovIcon(
-                                        name = "x-circle", size = 18.dp,
-                                        tint = if (status == 1) bovNotWorkedStrong else bovFg3,
-                                    )
-                                    Text(
-                                        text = "No trabajó",
-                                        fontWeight = FontWeight.Bold,
-                                        style = MaterialTheme.typography.bodyLarge,
-                                        color = if (status == 1) bovNotWorkedStrong else bovFg2,
-                                    )
-                                }
-                            }
+                            BovIcon(name = "x", size = 16.dp, tint = onSurfaceVariant)
                         }
                     }
-                }
 
-                // Tarifa del día
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = 10.dp)
-                        .drawBehind {
-                            drawLine(
-                                color = bovLine,
-                                start = Offset(0f, size.height),
-                                end = Offset(size.width, size.height),
-                                strokeWidth = Dp.Hairline.toPx(),
-                            )
-                        }
-                        .padding(bottom = 10.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.Bottom,
-                ) {
-                    Column {
+                    // Work status toggle
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 12.dp)
+                            .drawBehind {
+                                drawLine(
+                                    color = bovLine,
+                                    start = Offset(0f, size.height),
+                                    end = Offset(size.width, size.height),
+                                    strokeWidth = Dp.Hairline.toPx(),
+                                )
+                            }
+                            .padding(bottom = 12.dp),
+                    ) {
                         Text(
-                            text = "Tarifa del día",
+                            text = "Estado",
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.Bold,
                             color = bovFg3,
                             letterSpacing = 0.04.sp,
                         )
-                        BovAmount(value = tarifa, size = AmountSize.MD)
-                    }
-                    if (status == 0) {
-                        Text(
-                            text = "= S/ $tarifa ingreso",
-                            style = MaterialTheme.typography.bodySmall,
-                            fontWeight = FontWeight.SemiBold,
-                            color = bovWorkedStrong,
-                        )
-                    }
-                }
-
-                // Notes & expenses
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(top = 16.dp),
-                ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(
-                            text = "Notas y gastos",
-                            style = MaterialTheme.typography.labelMedium,
-                            fontWeight = FontWeight.Bold,
-                            color = onSurfaceVariant,
-                            letterSpacing = 0.04.sp,
-                        )
-                        IconButton(onClick = { localNotes = localNotes + NoteEntry("", 0) }) {
-                            BovIcon(name = "plus", size = 20.dp, tint = primaryColor)
-                        }
-                    }
-                    Spacer(Modifier.height(4.dp))
-
-                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        localNotes.forEachIndexed { i, note ->
+                        Spacer(Modifier.height(8.dp))
+                        if (!editing && status < 2) {
                             Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(bottom = 4.dp),
+                                modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
-                                TextField(
-                                    value = note.desc,
-                                    onValueChange = { v ->
-                                        localNotes = localNotes.toMutableList().also { it[i] = it[i].copy(desc = v) }
-                                    },
-                                    placeholder = { Text("Descripción", color = onSurfaceVariant.copy(alpha = 0.5f)) },
-                                    modifier = Modifier.weight(1f),
-                                    shape = RoundedCornerShape(10.dp),
-                                    colors = TextFieldDefaults.colors(
-                                        unfocusedContainerColor = Color.Transparent,
-                                        focusedContainerColor = Color.Transparent,
-                                        unfocusedIndicatorColor = outlineVariant.copy(alpha = 0.5f),
-                                        focusedIndicatorColor = primaryColor,
-                                        unfocusedTextColor = onSurface,
-                                        focusedTextColor = onSurface,
-                                    ),
-                                    textStyle = MaterialTheme.typography.bodyMedium,
-                                    singleLine = true,
-                                )
-                                Row(
-                                    modifier = Modifier.width(100.dp),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                                Box(
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .clip(RoundedCornerShape(12.dp))
+                                        .background(statusBg)
+                                        .border(2.dp, statusColor, RoundedCornerShape(12.dp)),
+                                    contentAlignment = Alignment.Center,
                                 ) {
-                                    Text(
-                                        text = "S/",
-                                        fontFamily = FontFamily.Monospace,
-                                        fontSize = 14.sp,
-                                        color = onSurfaceVariant,
-                                    )
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                        modifier = Modifier.padding(vertical = 10.dp),
+                                    ) {
+                                        BovIcon(name = statusIcon, size = 18.dp, tint = statusColor)
+                                        Text(
+                                            text = statusLabel,
+                                            fontWeight = FontWeight.Bold,
+                                            style = MaterialTheme.typography.bodyLarge,
+                                            color = statusColor,
+                                        )
+                                    }
+                                }
+                                Box(
+                                    modifier = Modifier
+                                        .size(40.dp)
+                                        .clip(RoundedCornerShape(10.dp))
+                                        .border(1.dp, outlineVariant, RoundedCornerShape(10.dp))
+                                        .clickable { editing = true },
+                                    contentAlignment = Alignment.Center,
+                                ) {
+                                    BovIcon(name = "pencil", size = 16.dp, tint = bovFg2)
+                                }
+                            }
+                        } else {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            ) {
+                                // Trabajó button
+                                Box(
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .clip(RoundedCornerShape(12.dp))
+                                        .background(if (status == 0) bovWorkedBg else bovSurface)
+                                        .border(
+                                            if (status == 0) 2.dp else 1.dp,
+                                            if (status == 0) bovWorked else bovLine,
+                                            RoundedCornerShape(12.dp),
+                                        )
+                                        .clickable { onSetStatus(0); editing = false },
+                                    contentAlignment = Alignment.Center,
+                                ) {
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                        modifier = Modifier.padding(vertical = 12.dp),
+                                    ) {
+                                        BovIcon(
+                                            name = "check-circle-2", size = 18.dp,
+                                            tint = if (status == 0) bovWorkedStrong else bovFg3,
+                                        )
+                                        Text(
+                                            text = "Trabajó",
+                                            fontWeight = FontWeight.Bold,
+                                            style = MaterialTheme.typography.bodyLarge,
+                                            color = if (status == 0) bovWorkedStrong else bovFg2,
+                                        )
+                                    }
+                                }
+                                // No trabajó button
+                                Box(
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .clip(RoundedCornerShape(12.dp))
+                                        .background(if (status == 1) bovNotWorkedBg else bovSurface)
+                                        .border(
+                                            if (status == 1) 2.dp else 1.dp,
+                                            if (status == 1) bovNotWorked else bovLine,
+                                            RoundedCornerShape(12.dp),
+                                        )
+                                        .clickable { onSetStatus(1); editing = false },
+                                    contentAlignment = Alignment.Center,
+                                ) {
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                        modifier = Modifier.padding(vertical = 12.dp),
+                                    ) {
+                                        BovIcon(
+                                            name = "x-circle", size = 18.dp,
+                                            tint = if (status == 1) bovNotWorkedStrong else bovFg3,
+                                        )
+                                        Text(
+                                            text = "No trabajó",
+                                            fontWeight = FontWeight.Bold,
+                                            style = MaterialTheme.typography.bodyLarge,
+                                            color = if (status == 1) bovNotWorkedStrong else bovFg2,
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    // Tarifa del día
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 10.dp)
+                            .drawBehind {
+                                drawLine(
+                                    color = bovLine,
+                                    start = Offset(0f, size.height),
+                                    end = Offset(size.width, size.height),
+                                    strokeWidth = Dp.Hairline.toPx(),
+                                )
+                            }
+                            .padding(bottom = 10.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.Bottom,
+                    ) {
+                        Column {
+                            Text(
+                                text = "Tarifa del día",
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = FontWeight.Bold,
+                                color = bovFg3,
+                                letterSpacing = 0.04.sp,
+                            )
+                            BovAmount(value = tarifa, size = AmountSize.MD)
+                        }
+                        if (status == 0) {
+                            Text(
+                                text = "= S/ $tarifa ingreso",
+                                style = MaterialTheme.typography.bodySmall,
+                                fontWeight = FontWeight.SemiBold,
+                                color = bovWorkedStrong,
+                            )
+                        }
+                    }
+
+                    // Notes & expenses
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(top = 16.dp),
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                text = "Notas y gastos",
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = FontWeight.Bold,
+                                color = onSurfaceVariant,
+                                letterSpacing = 0.04.sp,
+                            )
+                            IconButton(onClick = { localNotes = localNotes + NoteEntry("", 0) }) {
+                                BovIcon(name = "plus", size = 20.dp, tint = primaryColor)
+                            }
+                        }
+                        Spacer(Modifier.height(4.dp))
+
+                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            localNotes.forEachIndexed { i, note ->
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(bottom = 4.dp),
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                ) {
                                     TextField(
-                                        value = if (note.monto == 0) "" else "${note.monto}",
+                                        value = note.desc,
                                         onValueChange = { v ->
-                                            localNotes = localNotes.toMutableList().also { it[i] = it[i].copy(monto = v.toIntOrNull() ?: 0) }
+                                            localNotes = localNotes.toMutableList().also { it[i] = it[i].copy(desc = v) }
                                         },
-                                        placeholder = { Text("0", color = onSurfaceVariant.copy(alpha = 0.5f)) },
+                                        placeholder = { Text("Descripción", color = onSurfaceVariant.copy(alpha = 0.5f)) },
+                                        modifier = Modifier.weight(1f),
                                         shape = RoundedCornerShape(10.dp),
                                         colors = TextFieldDefaults.colors(
                                             unfocusedContainerColor = Color.Transparent,
@@ -927,40 +908,70 @@ private fun DayDetailSheet(
                                             unfocusedTextColor = onSurface,
                                             focusedTextColor = onSurface,
                                         ),
-                                        textStyle = androidx.compose.ui.text.TextStyle(
-                                            fontFamily = FontFamily.Monospace,
-                                            fontSize = 14.sp,
-                                        ),
-                                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                                        textStyle = MaterialTheme.typography.bodyMedium,
                                         singleLine = true,
                                     )
-                                }
-                                if (localNotes.size > 1) {
-                                    IconButton(
-                                        onClick = { localNotes = localNotes.toMutableList().also { it.removeAt(i) } },
-                                        modifier = Modifier.size(24.dp)
+                                    Row(
+                                        modifier = Modifier.width(100.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(4.dp)
                                     ) {
-                                        BovIcon(name = "trash-2", size = 16.dp, tint = bovNotWorked)
+                                        Text(
+                                            text = "S/",
+                                            fontFamily = FontFamily.Monospace,
+                                            fontSize = 14.sp,
+                                            color = onSurfaceVariant,
+                                        )
+                                        TextField(
+                                            value = if (note.monto == 0) "" else "${note.monto}",
+                                            onValueChange = { v ->
+                                                localNotes = localNotes.toMutableList().also { it[i] = it[i].copy(monto = v.toIntOrNull() ?: 0) }
+                                            },
+                                            placeholder = { Text("0", color = onSurfaceVariant.copy(alpha = 0.5f)) },
+                                            shape = RoundedCornerShape(10.dp),
+                                            colors = TextFieldDefaults.colors(
+                                                unfocusedContainerColor = Color.Transparent,
+                                                focusedContainerColor = Color.Transparent,
+                                                unfocusedIndicatorColor = outlineVariant.copy(alpha = 0.5f),
+                                                focusedIndicatorColor = primaryColor,
+                                                unfocusedTextColor = onSurface,
+                                                focusedTextColor = onSurface,
+                                            ),
+                                            textStyle = androidx.compose.ui.text.TextStyle(
+                                                fontFamily = FontFamily.Monospace,
+                                                fontSize = 14.sp,
+                                            ),
+                                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                                            singleLine = true,
+                                        )
                                     }
-                                } else {
-                                    Spacer(modifier = Modifier.size(24.dp))
+                                    if (localNotes.size > 1) {
+                                        IconButton(
+                                            onClick = { localNotes = localNotes.toMutableList().also { it.removeAt(i) } },
+                                            modifier = Modifier.size(24.dp)
+                                        ) {
+                                            BovIcon(name = "trash-2", size = 16.dp, tint = bovNotWorked)
+                                        }
+                                    } else {
+                                        Spacer(modifier = Modifier.size(24.dp))
+                                    }
                                 }
                             }
                         }
+
+                        Spacer(Modifier.height(14.dp))
+
+                        BovButton(
+                            text = "Guardar",
+                            icon = "check",
+                            fullWidth = true,
+                            onClick = {
+                                val cleaned = localNotes.filter { it.desc.trim().isNotEmpty() }
+                                onSetNotes(cleaned)
+                                onClose()
+                            },
+                        )
                     }
-
-                    Spacer(Modifier.height(14.dp))
-
-                    BovButton(
-                        text = "Guardar",
-                        icon = "check",
-                        fullWidth = true,
-                        onClick = {
-                            val cleaned = localNotes.filter { it.desc.trim().isNotEmpty() }
-                            onSetNotes(cleaned)
-                            onClose()
-                        },
-                    )
                 }
             }
         }
@@ -984,31 +995,36 @@ private fun TarifaModalSheet(
         Triple("from-today", "Cambiar a partir de hoy", "Días anteriores mantienen la tarifa actual"),
     )
 
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(Color.Black.copy(alpha = 0.5f))
-            .clickable { onClose() },
+    Dialog(
+        onDismissRequest = onClose,
+        properties = DialogProperties(usePlatformDefaultWidth = false),
     ) {
-        Column(
+        Box(
             modifier = Modifier
-                .align(Alignment.BottomCenter)
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp))
-                .background(MaterialTheme.colorScheme.surface)
-                .clickable(enabled = false) { } // prevent scrim click from passing through
-                .padding(start = 20.dp, end = 20.dp, top = 24.dp, bottom = 36.dp),
+                .fillMaxSize()
+                .background(Color.Black.copy(alpha = 0.5f))
+                .clickable { onClose() },
         ) {
-            // Handle
-            Box(
+            Column(
                 modifier = Modifier
-                    .width(36.dp)
-                    .height(4.dp)
-                    .clip(RoundedCornerShape(2.dp))
-                    .background(MaterialTheme.colorScheme.outlineVariant)
-                    .align(Alignment.CenterHorizontally),
-            )
-            Spacer(Modifier.height(20.dp))
+                    .align(Alignment.BottomCenter)
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp))
+                    .background(MaterialTheme.colorScheme.surface)
+                    .clickable(enabled = false) { } // prevent scrim click from passing through
+                    .navigationBarsPadding()
+                    .padding(start = 20.dp, end = 20.dp, top = 24.dp, bottom = 24.dp),
+            ) {
+                // Handle
+                Box(
+                    modifier = Modifier
+                        .width(36.dp)
+                        .height(4.dp)
+                        .clip(RoundedCornerShape(2.dp))
+                        .background(MaterialTheme.colorScheme.outlineVariant)
+                        .align(Alignment.CenterHorizontally),
+                )
+                Spacer(Modifier.height(20.dp))
 
             Text(
                 text = "Cambiar tarifa",
@@ -1157,6 +1173,7 @@ private fun TarifaModalSheet(
                 )
             }
         }
+    }
     }
 }
 
