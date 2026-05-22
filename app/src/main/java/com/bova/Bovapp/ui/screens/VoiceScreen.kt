@@ -1,9 +1,13 @@
 package com.bova.Bovapp.ui.screens
 
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.*
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -14,11 +18,10 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.draw.scale
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.bova.Bovapp.ui.components.*
 import com.bova.Bovapp.ui.theme.*
 import kotlinx.coroutines.launch
@@ -29,15 +32,37 @@ fun VoiceScreen(
     onConfirm: () -> Unit,
     onAdvancedChat: () -> Unit,
 ) {
-    var phase by remember { mutableStateOf(VoicePhase.LISTENING) }
+    var phase by remember { mutableStateOf(VoicePhase.IDLE) }
+    var pressed by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
 
-    LaunchedEffect(phase) {
-        if (phase == VoicePhase.LISTENING) {
-            kotlinx.coroutines.delay(2400)
-            phase = VoicePhase.PARSED
-        }
-    }
+    // ── Pulse (idle) / glow (listening) animation ──
+    val glowTransition = rememberInfiniteTransition(label = "mic_aura")
+    val outerRing by glowTransition.animateFloat(
+        initialValue = 0.92f,
+        targetValue = 1.08f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(1000, easing = FastOutSlowInEasing),
+            repeatMode = RepeatMode.Reverse,
+        ),
+        label = "outerRing",
+    )
+    val innerRing by glowTransition.animateFloat(
+        initialValue = 0.96f,
+        targetValue = 1.04f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(1200, delayMillis = 150, easing = FastOutSlowInEasing),
+            repeatMode = RepeatMode.Reverse,
+        ),
+        label = "innerRing",
+    )
+
+    // ── Mic press scale ──
+    val micScale by animateFloatAsState(
+        targetValue = if (pressed) 0.88f else 1f,
+        animationSpec = spring(dampingRatio = 0.6f, stiffness = 600f),
+        label = "micScale",
+    )
 
     Box(
         modifier = Modifier
@@ -46,7 +71,7 @@ fun VoiceScreen(
             .systemBarsPadding(),
     ) {
         Column(modifier = Modifier.fillMaxSize()) {
-            // Top bar
+            // ── Top bar ──
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -62,7 +87,11 @@ fun VoiceScreen(
                         .clickable { onClose() },
                     contentAlignment = Alignment.Center,
                 ) {
-                    BovIcon(name = "x", size = 22.dp, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                    BovIcon(
+                        name = "x",
+                        size = 22.dp,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
                 }
 
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -78,13 +107,22 @@ fun VoiceScreen(
                                 modifier = Modifier
                                     .size(6.dp)
                                     .clip(CircleShape)
-                                    .background(if (phase == VoicePhase.LISTENING) bovNotWorked else bovWorked)
+                                    .background(
+                                        when (phase) {
+                                            VoicePhase.LISTENING -> bovWorked
+                                            else -> MaterialTheme.colorScheme.outline
+                                        }
+                                    ),
                             )
                             Spacer(Modifier.width(6.dp))
                             Text(
-                                text = if (phase == VoicePhase.LISTENING) "ESCUCHANDO" else "LISTO",
+                                text = when (phase) {
+                                    VoicePhase.LISTENING -> "ESCUCHANDO"
+                                    VoicePhase.IDLE -> "INACTIVO"
+                                    else -> "LISTO"
+                                },
                                 style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
                     }
@@ -98,7 +136,11 @@ fun VoiceScreen(
                             verticalAlignment = Alignment.CenterVertically,
                             modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
                         ) {
-                            BovIcon(name = "message-circle", size = 14.dp, tint = MaterialTheme.colorScheme.onPrimary)
+                            BovIcon(
+                                name = "message-circle",
+                                size = 14.dp,
+                                tint = MaterialTheme.colorScheme.onPrimary,
+                            )
                             Spacer(Modifier.width(6.dp))
                             Text(
                                 text = "Chat",
@@ -110,187 +152,329 @@ fun VoiceScreen(
                 }
             }
 
-            // Centered content area (transcript + mic/actions unificados)
+            // ── Main content (always shows mic in center) ──
             Box(
                 modifier = Modifier
                     .weight(1f)
-                    .fillMaxWidth()
-                    .padding(horizontal = 24.dp),
+                    .fillMaxWidth(),
                 contentAlignment = Alignment.Center,
             ) {
-                when (phase) {
-                    VoicePhase.PARSED, VoicePhase.SAVED -> {
-                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            Text(
-                                text = "TE ENTENDÍ",
-                                style = MaterialTheme.typography.labelMedium,
-                                color = MaterialTheme.colorScheme.primary,
-                            )
-                            Spacer(Modifier.height(12.dp))
-                            Text(
-                                text = "“trescientos soles llantas para el a1b”",
-                                style = MaterialTheme.typography.headlineSmall,
-                                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
-                            )
-                            Spacer(Modifier.height(28.dp))
-
-                            // Parsed card
-                            BovCard {
-                                Column(modifier = Modifier.padding(4.dp)) {
-                                    Text(
-                                        text = "GASTO NUEVO",
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
-                                    Spacer(Modifier.height(12.dp))
-                                    BovAmount(value = 300, size = AmountSize.XL)
-                                    Spacer(Modifier.height(16.dp))
-                                    Row(modifier = Modifier.fillMaxWidth()) {
-                                        Column(modifier = Modifier.weight(1f)) {
-                                            Text(
-                                                text = "Categoría",
-                                                style = MaterialTheme.typography.labelSmall,
-                                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                                            )
-                                            Spacer(Modifier.height(4.dp))
-                                            Surface(
-                                                shape = RoundedCornerShape(999.dp),
-                                                color = MaterialTheme.colorScheme.tertiaryContainer,
-                                            ) {
-                                                Row(
-                                                    verticalAlignment = Alignment.CenterVertically,
-                                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
-                                                ) {
-                                                    BovIcon(name = "sparkles", size = 12.dp, tint = MaterialTheme.colorScheme.onTertiaryContainer)
-                                                    Spacer(Modifier.width(4.dp))
-                                                    Text(
-                                                        text = "Llantas",
-                                                        style = MaterialTheme.typography.labelMedium,
-                                                        color = MaterialTheme.colorScheme.onTertiaryContainer
-                                                    )
-                                                }
-                                            }
-                                        }
-                                        Column(modifier = Modifier.weight(1f)) {
-                                            Text(
-                                                text = "Bus",
-                                                style = MaterialTheme.typography.labelSmall,
-                                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                                            )
-                                            Spacer(Modifier.height(4.dp))
-                                            Text(
-                                                text = "a1b",
-                                                fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace,
-                                                fontWeight = FontWeight.Bold,
-                                                fontSize = 18.sp,
-                                                color = MaterialTheme.colorScheme.onSurface,
-                                            )
-                                        }
-                                    }
-                                }
-                            }
-
-                            Spacer(Modifier.height(28.dp))
-
-                            // Actions (Editar/Guardar o Guardado)
-                            if (phase == VoicePhase.PARSED) {
-                                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                                    BovButton(
-                                        text = "Reintentar",
-                                        variant = BovButtonVariant.GHOST,
-                                        modifier = Modifier.weight(1f),
-                                        onClick = { phase = VoicePhase.LISTENING },
-                                    )
-                                    BovButton(
-                                        text = "Guardar",
-                                        icon = "check",
-                                        modifier = Modifier.weight(1f),
-                                        onClick = {
-                                            phase = VoicePhase.SAVED
-                                            scope.launch {
-                                                kotlinx.coroutines.delay(700)
-                                                phase = VoicePhase.LISTENING
-                                            }
-                                        },
-                                    )
-                                }
-                            } else {
-                                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
-                                    BovIcon(name = "check-circle", size = 28.dp, tint = bovWorked)
-                                    Spacer(Modifier.width(10.dp))
-                                    Text(
-                                        text = "Guardado",
-                                        style = MaterialTheme.typography.bodyLarge,
-                                        fontWeight = FontWeight.SemiBold,
-                                        color = bovWorked,
-                                    )
-                                }
-                            }
-                        }
-                    }
-
-                    VoicePhase.LISTENING -> {
-                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            Text(
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    // ── Transcription area (above mic) ──
+                    AnimatedContent(
+                        targetState = phase,
+                        transitionSpec = {
+                            fadeIn(animationSpec = tween(200)) togetherWith
+                                fadeOut(animationSpec = tween(150))
+                        },
+                        label = "voice_top",
+                    ) { currentPhase ->
+                        when (currentPhase) {
+                            VoicePhase.IDLE -> Box(Modifier.height(1.dp)) // empty spacer
+                            VoicePhase.LISTENING -> Text(
                                 text = "trescientos soles…",
                                 style = MaterialTheme.typography.headlineSmall,
-                                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
-                            )
-                            Spacer(Modifier.height(32.dp))
-
-                            // Wave bars
-                            Row(
-                                verticalAlignment = Alignment.Bottom,
-                                horizontalArrangement = Arrangement.Center,
-                                modifier = Modifier.height(36.dp),
-                            ) {
-                                val heights = listOf(12, 24, 18, 32, 20, 28, 14, 22, 10, 26, 18)
-                                heights.forEachIndexed { i, h ->
-                                    val infiniteTransition = rememberInfiniteTransition(label = "wave_parent")
-                                    val animHeight by infiniteTransition.animateFloat(
-                                        initialValue = h * 0.4f,
-                                        targetValue = h.toFloat(),
-                                        animationSpec = infiniteRepeatable(
-                                            animation = tween(600, delayMillis = i * 80),
-                                            repeatMode = RepeatMode.Reverse,
-                                        ),
-                                        label = "wave"
-                                    )
-                                    Box(
-                                        modifier = Modifier
-                                            .width(4.dp)
-                                            .height(animHeight.dp)
-                                            .clip(RoundedCornerShape(2.dp))
-                                            .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.5f)),
-                                    )
-                                    Spacer(Modifier.width(4.dp))
-                                }
-                            }
-                            Spacer(Modifier.height(16.dp))
-
-                            // Mic button
-                            Surface(
-                                shape = CircleShape,
-                                color = MaterialTheme.colorScheme.primary,
-                                tonalElevation = 3.dp,
-                                modifier = Modifier.size(96.dp),
-                            ) {
-                                Box(contentAlignment = Alignment.Center) {
-                                    BovIcon(name = "mic", size = 40.dp, tint = MaterialTheme.colorScheme.onPrimary)
-                                }
-                            }
-                            Spacer(Modifier.height(12.dp))
-                            Text(
-                                text = "Toca para detener",
-                                style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
+                            else -> Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                Text(
+                                    text = "TE ENTENDÍ",
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = MaterialTheme.colorScheme.primary,
+                                )
+                                Spacer(Modifier.height(8.dp))
+                                Text(
+                                    text = "“trescientos soles llantas para el a1b”",
+                                    style = MaterialTheme.typography.headlineSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
                         }
                     }
+
+                    Spacer(Modifier.height(40.dp))
+
+                    // ── Mic button (always visible, visual changes by phase) ──
+                    MicButton(
+                        phase = phase,
+                        pressed = pressed,
+                        micScale = micScale,
+                        outerRing = outerRing,
+                        innerRing = innerRing,
+                        onPress = { pressed = true; phase = VoicePhase.LISTENING },
+                        onRelease = { pressed = false; phase = VoicePhase.PARSED },
+                    )
+
+                    Spacer(Modifier.height(16.dp))
+
+                    // ── Hint text (below mic) ──
+                    AnimatedContent(
+                        targetState = phase,
+                        transitionSpec = {
+                            fadeIn(animationSpec = tween(200)) togetherWith
+                                fadeOut(animationSpec = tween(150))
+                        },
+                        label = "voice_hint",
+                    ) { currentPhase ->
+                        when (currentPhase) {
+                            VoicePhase.IDLE -> Text(
+                                text = "Mantén presionado para grabar",
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                            VoicePhase.LISTENING -> Text(
+                                text = "Suelta para terminar",
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                            else -> Box(Modifier.height(1.dp))
+                        }
+                    }
+                }
+            }
+
+            // ── Bottom area: parsed card + actions (only in PARSED/SAVED) ──
+            AnimatedContent(
+                targetState = phase,
+                transitionSpec = {
+                    fadeIn(animationSpec = tween(250)) togetherWith
+                        fadeOut(animationSpec = tween(200))
+                },
+                label = "voice_bottom",
+                modifier = Modifier.padding(horizontal = 24.dp),
+            ) { currentPhase ->
+                when (currentPhase) {
+                    VoicePhase.PARSED, VoicePhase.SAVED -> ParsedCard(
+                        phase = currentPhase,
+                        onRetry = {
+                            pressed = false
+                            phase = VoicePhase.IDLE
+                        },
+                        onSave = {
+                            phase = VoicePhase.SAVED
+                            scope.launch {
+                                kotlinx.coroutines.delay(700)
+                                pressed = false
+                                phase = VoicePhase.IDLE
+                            }
+                        },
+                    )
+                    else -> Box(Modifier.height(80.dp))
                 }
             }
         }
     }
 }
 
-enum class VoicePhase { LISTENING, PARSED, SAVED }
+// ═══════════════════════════════════════════════════════════════
+// Mic button — single source of truth, visual changes by phase
+// ═══════════════════════════════════════════════════════════════
+
+@Composable
+private fun MicButton(
+    phase: VoicePhase,
+    pressed: Boolean,
+    micScale: Float,
+    outerRing: Float,
+    innerRing: Float,
+    onPress: () -> Unit,
+    onRelease: () -> Unit,
+) {
+    val isActive = phase == VoicePhase.LISTENING
+
+    // Aurora glow: two expanding rings + wave bars
+    val primary = MaterialTheme.colorScheme.primary
+
+    Box(contentAlignment = Alignment.Center) {
+        // ── Outer glow ring ──
+        if (isActive) {
+            Box(
+                modifier = Modifier
+                    .size(200.dp)
+                    .scale(outerRing)
+                    .clip(CircleShape)
+                    .background(primary.copy(alpha = 0.06f)),
+            )
+            // ── Inner glow ring ──
+            Box(
+                modifier = Modifier
+                    .size(160.dp)
+                    .scale(innerRing)
+                    .clip(CircleShape)
+                    .background(primary.copy(alpha = 0.10f)),
+            )
+        }
+
+        // ── Wave bars as circular aurora ──
+        if (isActive) {
+            val heights = listOf(8, 16, 12, 22, 14, 18, 10, 16, 8, 20, 12)
+            Row(
+                verticalAlignment = Alignment.Bottom,
+                horizontalArrangement = Arrangement.spacedBy(3.dp),
+                modifier = Modifier.height(28.dp),
+            ) {
+                heights.forEachIndexed { i, h ->
+                    val waveTransition = rememberInfiniteTransition(label = "wave_$i")
+                    val waveH by waveTransition.animateFloat(
+                        initialValue = h * 0.4f,
+                        targetValue = h.toFloat(),
+                        animationSpec = infiniteRepeatable(
+                            animation = tween(500, delayMillis = i * 60),
+                            repeatMode = RepeatMode.Reverse,
+                        ),
+                        label = "wh_$i",
+                    )
+                    Box(
+                        modifier = Modifier
+                            .width(3.dp)
+                            .height(waveH.dp)
+                            .clip(RoundedCornerShape(2.dp))
+                            .background(primary.copy(alpha = 0.35f)),
+                    )
+                }
+            }
+        }
+
+        // ── Mic button itself ──
+        Surface(
+            shape = CircleShape,
+            color = if (isActive) primary else MaterialTheme.colorScheme.surfaceVariant,
+            tonalElevation = if (isActive) 6.dp else 2.dp,
+            shadowElevation = if (isActive) 8.dp else 0.dp,
+            modifier = Modifier
+                .size(96.dp)
+                .scale(micScale)
+                .pointerInput(Unit) {
+                    detectTapGestures(
+                        onPress = {
+                            onPress()
+                            tryAwaitRelease()
+                            onRelease()
+                        },
+                    )
+                },
+        ) {
+            Box(contentAlignment = Alignment.Center) {
+                BovIcon(
+                    name = if (isActive) "mic" else "mic",
+                    size = 40.dp,
+                    tint = if (isActive) MaterialTheme.colorScheme.onPrimary
+                    else MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+    }
+}
+
+// ═══════════════════════════════════════════════════════════════
+// Parsed card + actions (bottom sheet)
+// ═══════════════════════════════════════════════════════════════
+
+@Composable
+private fun ParsedCard(
+    phase: VoicePhase,
+    onRetry: () -> Unit,
+    onSave: () -> Unit,
+) {
+    Column(modifier = Modifier.padding(bottom = 32.dp)) {
+        // ── Parsed card ──
+        BovCard {
+            Column(modifier = Modifier.padding(4.dp)) {
+                Text(
+                    text = "GASTO NUEVO",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Spacer(Modifier.height(12.dp))
+                BovAmount(value = 300, size = AmountSize.XL)
+                Spacer(Modifier.height(16.dp))
+                Row(modifier = Modifier.fillMaxWidth()) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = "Categoría",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        Spacer(Modifier.height(4.dp))
+                        Surface(
+                            shape = RoundedCornerShape(999.dp),
+                            color = MaterialTheme.colorScheme.tertiaryContainer,
+                        ) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                            ) {
+                                BovIcon(
+                                    name = "sparkles",
+                                    size = 12.dp,
+                                    tint = MaterialTheme.colorScheme.onTertiaryContainer,
+                                )
+                                Spacer(Modifier.width(4.dp))
+                                Text(
+                                    text = "Llantas",
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = MaterialTheme.colorScheme.onTertiaryContainer,
+                                )
+                            }
+                        }
+                    }
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = "Bus",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        Spacer(Modifier.height(4.dp))
+                        Text(
+                            text = "a1b",
+                            style = MaterialTheme.typography.titleLarge,
+                            color = MaterialTheme.colorScheme.onSurface,
+                        )
+                    }
+                }
+            }
+        }
+
+        Spacer(Modifier.height(20.dp))
+
+        // ── Actions ──
+        if (phase == VoicePhase.PARSED) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                BovButton(
+                    text = "Reintentar",
+                    variant = BovButtonVariant.GHOST,
+                    modifier = Modifier.weight(1f),
+                    onClick = onRetry,
+                )
+                BovButton(
+                    text = "Guardar",
+                    icon = "check",
+                    modifier = Modifier.weight(1f),
+                    onClick = onSave,
+                )
+            }
+        } else {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.Center,
+            ) {
+                BovIcon(name = "check-circle", size = 28.dp, tint = bovWorked)
+                Spacer(Modifier.width(10.dp))
+                Text(
+                    text = "Guardado",
+                    style = MaterialTheme.typography.bodyLarge,
+                    fontWeight = FontWeight.SemiBold,
+                    color = bovWorked,
+                )
+            }
+        }
+    }
+}
+
+enum class VoicePhase { IDLE, LISTENING, PARSED, SAVED }
