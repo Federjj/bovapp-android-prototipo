@@ -200,7 +200,7 @@ fun SummaryScreen(
                             withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { append("S/ 450") }
                             append(" este mes, un ")
                             withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { append("22% menos") }
-                            append(" que el promedio. A este ritmo, terminás octubre con ")
+                            append(" que el promedio. A este ritmo, terminas octubre con ")
                             withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { append("S/ 10,650") }
                             append(" de ganancia.")
                         },

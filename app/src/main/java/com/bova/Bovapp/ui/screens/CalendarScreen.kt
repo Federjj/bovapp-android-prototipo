@@ -663,7 +663,7 @@ private fun DayDetailSheet(
                             )
                             Column {
                                 Text(
-                                    text = "Oct $day, 2025",
+                                    text = "$day de octubre de 2025",
                                     style = MaterialTheme.typography.titleSmall,
                                     color = onSurfaceVariant,
                                 )

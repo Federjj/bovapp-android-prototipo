@@ -399,7 +399,7 @@ private fun KpiCard(title: String, value: Int, modifier: Modifier = Modifier, is
                 minLines = 2
             )
             Spacer(Modifier.height(4.dp))
-            val amountSize = if (formatCurrency(value).length > 8) AmountSize.MD else AmountSize.LG
+            val amountSize = if (formatCurrency(value).length > 7) AmountSize.MD else AmountSize.LG
             BovAmount(
                 value = value,
                 size = amountSize,

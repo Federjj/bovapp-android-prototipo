@@ -54,7 +54,7 @@ private val INITIAL_MESSAGES = listOf(
     ChatMessage("user", "¿Cuánto gané hasta hoy?", via = "voice"),
     ChatMessage("ai", "Llevas S/ 10,515 de ganancia neta en lo que va de octubre. El bus c2d es el que más aporta con S/ 3,675."),
     ChatMessage("user", "Hazme un presupuesto de caja chica para 3 meses", via = "voice"),
-    ChatMessage("ai", "Listo. Basado en los últimos 6 meses, necesitás mantener S/ 6,300 de caja chica. Generé el documento.", file = Pair("Presupuesto caja chica · 3 meses.pdf", "PDF · 2 pág")),
+    ChatMessage("ai", "Listo. Basado en los últimos 6 meses, necesitas mantener S/ 6,300 de caja chica. Generé el documento.", file = Pair("Caja chica · 3 meses.pdf", "PDF · 2 pág")),
     ChatMessage("user", "Trescientos soles en llantas para el a1b", via = "voice"),
     ChatMessage("ai", "Registré S/ 300 en llantas para el a1b. ¿Algo más?"),
 )
