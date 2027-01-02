@@ -4,7 +4,20 @@ Prototipo de la interfaz Android de BovApp, pensado para que quien administra un
 
 **Estado:** prototipo de interfaz de mayo de 2026, con datos de ejemplo en memoria.
 
-[Qué hace](#qué-hace) · [Qué es real y qué es simulado](#qué-es-real-y-qué-es-simulado) · [Cómo ejecutarlo](#cómo-ejecutarlo) · [English summary](#english-summary)
+<p>
+  <img alt="Kotlin 2.1" src="https://img.shields.io/badge/Kotlin_2.1-14525e?style=flat-square&logo=kotlin&logoColor=white">
+  <img alt="Jetpack Compose" src="https://img.shields.io/badge/Jetpack_Compose-14525e?style=flat-square&logo=jetpackcompose&logoColor=white">
+  <img alt="Material 3" src="https://img.shields.io/badge/Material_3-14525e?style=flat-square&logo=materialdesign&logoColor=white">
+  <img alt="Navigation Compose" src="https://img.shields.io/badge/Navigation_Compose-14525e?style=flat-square">
+  <img alt="Android, minSdk 24" src="https://img.shields.io/badge/Android_·_minSdk_24-14525e?style=flat-square&logo=android&logoColor=white">
+  <img alt="Gradle 8.12" src="https://img.shields.io/badge/Gradle_8.12-14525e?style=flat-square&logo=gradle&logoColor=white">
+</p>
+
+<p align="center">
+  <img src="docs/capturas/portada.jpg" alt="Tres pantallas del prototipo en un celular: Inicio, Resumen y Calendario">
+</p>
+
+[Qué hace](#qué-hace) · [Capturas](#capturas) · [Qué es real y qué es simulado](#qué-es-real-y-qué-es-simulado) · [Cómo ejecutarlo](#cómo-ejecutarlo) · [English summary](#english-summary)
 
 ## Qué hace
 
@@ -21,6 +34,17 @@ La aplicación abre en la pantalla de voz. Al cerrarla se llega a Inicio, y desd
 - **Resumen.** Ganancia del mes, ingresos, gastos, barras por bus, un comentario de ejemplo y una lista de documentos.
 - **Voz.** Botón para mantener presionado, con animación de escucha y una tarjeta de gasto para confirmar o reintentar.
 - **Chat avanzado.** Se abre desde la pantalla de voz: lista de conversaciones, mensajes de ejemplo y campo de texto (aparece al silenciar el micrófono).
+
+## Capturas
+
+Tomadas en un emulador de Android, con la aplicación compilada desde este repositorio. Todos los datos que se ven son de ejemplo, y la voz, el chat y los textos de «IA» son simulados.
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/capturas/detalle.jpg" alt="Detalle de un día del calendario y pantalla Dashboard"><br><sub><b>Día y Dashboard.</b> El detalle de un día, con su estado, tarifa, notas y gastos, y el Dashboard del mes.</sub></td>
+    <td width="50%"><img src="docs/capturas/voz.jpg" alt="Pantalla de voz en dos momentos y una conversación del chat avanzado"><br><sub><b>Voz y chat, simulados.</b> No hay reconocimiento de voz ni modelo: la frase, el gasto y las respuestas son siempre los mismos.</sub></td>
+  </tr>
+</table>
 
 ## Qué es real y qué es simulado
 
@@ -121,4 +145,5 @@ Fabricio Obando ([@Federjj](https://github.com/Federjj)). El prototipo se desarr
 - Kotlin 2.1.20, Jetpack Compose with Material 3, Navigation Compose, Android Gradle Plugin 8.9.1, `minSdk` 24 and `targetSdk` 36.
 - To run it: open it in Android Studio, or run `./gradlew assembleDebug` with the Android SDK and JDK 21.
 - Tests: only the two template tests; none covers app behavior.
+- The screenshots were taken on an Android emulator from a build of this repository; all data shown is sample data, and the voice, chat and "AI" parts are simulated.
 - Written by Fabricio Obando ([@Federjj](https://github.com/Federjj)) between 15 and 21 May 2026.
